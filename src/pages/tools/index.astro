@@ -1,0 +1,32 @@
+---
+import Tool from '../../layouts/Tool.astro';
+
+const tools = [
+  ['/tools/photo-size', 'Shrink a photo', 'Make a picture fit 20KB, 50KB, 100KB, or whatever size you need.'],
+  ['/tools/pdf-size', 'Shrink a PDF', 'Make a simpler, smaller copy of a PDF.'],
+  ['/tools/merge-pdf', 'Join PDFs', 'Put several PDFs into one, in the order you choose.'],
+  ['/tools/photos-to-pdf', 'Photos into a PDF', 'Turn pictures into a single PDF.'],
+  ['/tools/gpa', 'GPA calculator', 'Work out a semester GPA for VIT, SRM, Anna University, or Manipal.'],
+  ['/tools/word-counter', 'Word counter', 'Count words, characters, and a calm reading time.'],
+  ['/tools/citation', 'Make a citation', 'Shape a book or a webpage into APA or MLA.'],
+  ['/tools/qr-code', 'QR code', 'Turn a link or a note into a code you can save.'],
+  ['/tools/flashcards', 'Flashcards', 'Write cards and flip through them. They stay in this browser.'],
+  ['/tools/study-timer', 'Study timer', 'A quiet 25 minute focus, then a short break.'],
+];
+---
+
+<Tool
+  title="Free tools"
+  description="Ten small helpers for student life. Each one runs in the browser, so your files and notes stay with you."
+>
+  <div class="hub">
+    {
+      tools.map(([href, name, line]) => (
+        <a href={href}>
+          <strong>{name}</strong>
+          <span>{line}</span>
+        </a>
+      ))
+    }
+  </div>
+</Tool>

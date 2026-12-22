@@ -1,0 +1,175 @@
+---
+import Tool from '../../layouts/Tool.astro';
+---
+
+<Tool
+  title="GPA calculator"
+  description="Add each course, its credits, and the letter you earned. The page uses the usual grade points for that college. Colleges do change their letters sometimes, so treat this as a guide."
+>
+  <form class="panel" id="gpa-form">
+    <label class="field">
+      College
+      <select id="college"></select>
+    </label>
+    <p class="note" id="college-note"></p>
+    <div id="courses" style="margin-top: 0.8rem"></div>
+    <div class="row">
+      <button type="button" class="ghost" id="add-course">Add a course</button>
+      <button type="submit">Work out the GPA</button>
+    </div>
+    <div class="result" id="gpa-out" hidden>
+      <p class="big" id="gpa-number"></p>
+      <p class="note" id="gpa-extra"></p>
+    </div>
+  </form>
+</Tool>
+
+<script>
+  const colleges = {
+    vit: {
+      name: 'VIT',
+      note: 'Usual VIT letters: S is 10, then A 9, B 8, C 7, D 6, E 5, and F is 0.',
+      grades: [
+        ['S', 10],
+        ['A', 9],
+        ['B', 8],
+        ['C', 7],
+        ['D', 6],
+        ['E', 5],
+        ['F', 0],
+      ],
+    },
+    srm: {
+      name: 'SRM',
+      note: 'Usual SRM letters: O is 10, A+ 9, A 8, B+ 7, B 6, C 5, and F is 0.',
+      grades: [
+        ['O', 10],
+        ['A+', 9],
+        ['A', 8],
+        ['B+', 7],
+        ['B', 6],
+        ['C', 5],
+        ['F', 0],
+      ],
+    },
+    anna: {
+      name: 'Anna University',
+      note: 'The letters used from 2021. A rough percentage is the GPA times 10.',
+      percent: true,
+      grades: [
+        ['O', 10],
+        ['A+', 9],
+        ['A', 8],
+        ['B+', 7],
+        ['B', 6],
+        ['C', 5],
+        ['U', 0],
+      ],
+    },
+    'anna-older': {
+      name: 'Anna University, older letters',
+      note: 'An older Anna University scale. A rough percentage is the GPA times 10.',
+      percent: true,
+      grades: [
+        ['S', 10],
+        ['A', 9],
+        ['B', 8],
+        ['C', 7],
+        ['D', 6],
+        ['E', 5],
+        ['U', 0],
+      ],
+    },
+    manipal: {
+      name: 'Manipal',
+      note: 'Usual Manipal letters: A+ is 10, A 9, B 8, C 7, D 6, E 5, and F is 0.',
+      grades: [
+        ['A+', 10],
+        ['A', 9],
+        ['B', 8],
+        ['C', 7],
+        ['D', 6],
+        ['E', 5],
+        ['F', 0],
+      ],
+    },
+  } as const;
+
+  type Key = keyof typeof colleges;
+  const college = document.querySelector<HTMLSelectElement>('#college')!;
+  const note = document.querySelector('#college-note')!;
+  const courses = document.querySelector<HTMLDivElement>('#courses')!;
+
+  (Object.keys(colleges) as Key[]).forEach((key) => {
+    const option = document.createElement('option');
+    option.value = key;
+    option.textContent = colleges[key].name;
+    college.append(option);
+  });
+
+  const addCourse = () => {
+    const key = college.value as Key;
+    const row = document.createElement('div');
+    row.className = 'course';
+    const grade = document.createElement('select');
+    grade.className = 'grade';
+    colleges[key].grades.forEach(([letter, points]) => {
+      const option = document.createElement('option');
+      option.value = String(points);
+      option.textContent = `${letter} · ${points}`;
+      grade.append(option);
+    });
+    const credits = document.createElement('input');
+    credits.className = 'credits';
+    credits.type = 'number';
+    credits.min = '0';
+    credits.step = '0.5';
+    credits.placeholder = 'Credits';
+    credits.value = '3';
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'ghost';
+    remove.textContent = 'Remove';
+    remove.addEventListener('click', () => row.remove());
+    row.append(grade, credits, remove);
+    courses.append(row);
+  };
+
+  const refreshGrades = () => {
+    note.textContent = colleges[college.value as Key].note;
+    courses.replaceChildren();
+    addCourse();
+    addCourse();
+    addCourse();
+  };
+
+  college.addEventListener('change', refreshGrades);
+  document.querySelector('#add-course')!.addEventListener('click', addCourse);
+  refreshGrades();
+
+  document.querySelector('#gpa-form')!.addEventListener('submit', (event) => {
+    event.preventDefault();
+    let points = 0;
+    let credits = 0;
+    courses.querySelectorAll<HTMLDivElement>('.course').forEach((row) => {
+      const credit = Number(row.querySelector<HTMLInputElement>('.credits')!.value);
+      const gradePoint = Number(row.querySelector<HTMLSelectElement>('.grade')!.value);
+      if (!credit) return;
+      credits += credit;
+      points += credit * gradePoint;
+    });
+    const out = document.querySelector<HTMLDivElement>('#gpa-out')!;
+    if (!credits) {
+      out.hidden = false;
+      document.querySelector('#gpa-number')!.textContent = '—';
+      document.querySelector('#gpa-extra')!.textContent = 'Add the credits for at least one course.';
+      return;
+    }
+    const gpa = points / credits;
+    document.querySelector('#gpa-number')!.textContent = gpa.toFixed(2);
+    const extra = colleges[college.value as Key];
+    document.querySelector('#gpa-extra')!.textContent =
+      'percent' in extra ? `About ${Math.round(gpa * 10)} percent, using GPA times 10.` : `${credits} credits counted.`;
+    out.hidden = false;
+  });
+</script>

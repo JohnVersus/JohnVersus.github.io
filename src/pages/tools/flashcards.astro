@@ -1,0 +1,104 @@
+---
+import Tool from '../../layouts/Tool.astro';
+---
+
+<Tool
+  title="Flashcards"
+  description="Write a prompt and an answer. Flip through them while you study. The cards stay in this browser on this device."
+>
+  <form class="panel" id="card-form">
+    <label class="field">
+      Prompt
+      <input id="front" type="text" required placeholder="What is a credit?" />
+    </label>
+    <label class="field" style="margin-top: 0.7rem">
+      Answer
+      <input id="back" type="text" required placeholder="The weight of a course" />
+    </label>
+    <div class="row" style="margin-top: 0.8rem">
+      <button type="submit">Add card</button>
+    </div>
+    <div class="result">
+      <button type="button" class="flip" id="flip">Add a card to begin</button>
+      <div class="row" style="margin-top: 0.8rem">
+        <button type="button" class="ghost" id="prev">Previous</button>
+        <button type="button" class="ghost" id="next">Next</button>
+        <button type="button" class="ghost" id="remove">Remove this card</button>
+      </div>
+      <p class="status" id="count"></p>
+    </div>
+  </form>
+</Tool>
+
+<script>
+  type Card = { front: string; back: string };
+  const key = 'johnversus-flashcards';
+  const read = (): Card[] => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  };
+  let cards = read();
+  let index = 0;
+  let showingBack = false;
+  const flip = document.querySelector<HTMLButtonElement>('#flip')!;
+  const count = document.querySelector('#count')!;
+
+  const paint = () => {
+    localStorage.setItem(key, JSON.stringify(cards));
+    if (!cards.length) {
+      flip.textContent = 'Add a card to begin';
+      count.textContent = 'No cards yet.';
+      return;
+    }
+    const card = cards[index] || cards[0];
+    index = Math.min(index, cards.length - 1);
+    flip.textContent = showingBack ? card.back : card.front;
+    count.textContent = `Card ${index + 1} of ${cards.length}. Tap the card to flip it.`;
+  };
+
+  document.querySelector('#card-form')!.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const front = document.querySelector<HTMLInputElement>('#front')!.value.trim();
+    const back = document.querySelector<HTMLInputElement>('#back')!.value.trim();
+    if (!front || !back) return;
+    cards.push({ front, back });
+    index = cards.length - 1;
+    showingBack = false;
+    (event.target as HTMLFormElement).reset();
+    paint();
+  });
+
+  flip.addEventListener('click', () => {
+    if (!cards.length) return;
+    showingBack = !showingBack;
+    paint();
+  });
+
+  document.querySelector('#prev')!.addEventListener('click', () => {
+    if (!cards.length) return;
+    index = (index - 1 + cards.length) % cards.length;
+    showingBack = false;
+    paint();
+  });
+
+  document.querySelector('#next')!.addEventListener('click', () => {
+    if (!cards.length) return;
+    index = (index + 1) % cards.length;
+    showingBack = false;
+    paint();
+  });
+
+  document.querySelector('#remove')!.addEventListener('click', () => {
+    if (!cards.length) return;
+    cards.splice(index, 1);
+    index = Math.max(0, index - 1);
+    showingBack = false;
+    paint();
+  });
+
+  paint();
+</script>

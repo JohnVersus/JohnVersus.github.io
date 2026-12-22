@@ -1,0 +1,65 @@
+---
+import Tool from '../../layouts/Tool.astro';
+---
+
+<Tool
+  title="Photos into a PDF"
+  description="Choose one or more pictures. They become a single PDF, one picture to a page."
+>
+  <form class="panel" id="pics-form">
+    <label class="filebtn">
+      Choose photos
+      <input id="pics" type="file" accept="image/*" multiple required />
+    </label>
+    <p class="status" id="pic-status">Nothing is uploaded. The PDF is made here.</p>
+    <div class="row" style="margin-top: 0.8rem">
+      <button type="submit">Make the PDF</button>
+    </div>
+  </form>
+</Tool>
+
+<script>
+  import { PDFDocument } from 'pdf-lib';
+  import { download } from '../../scripts/files';
+
+  const form = document.querySelector<HTMLFormElement>('#pics-form')!;
+  const input = document.querySelector<HTMLInputElement>('#pics')!;
+  const status = document.querySelector('#pic-status')!;
+
+  async function asJpeg(file: File) {
+    const bitmap = await createImageBitmap(file);
+    const canvas = document.createElement('canvas');
+    const longest = Math.max(bitmap.width, bitmap.height);
+    const scale = longest > 2000 ? 2000 / longest : 1;
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('picture');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.86));
+    if (!blob) throw new Error('picture');
+    return new Uint8Array(await blob.arrayBuffer());
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const files = Array.from(input.files || []);
+    if (!files.length) return;
+    status.textContent = 'Putting the photos together…';
+    try {
+      const pdf = await PDFDocument.create();
+      for (const file of files) {
+        const jpg = await pdf.embedJpg(await asJpeg(file));
+        const page = pdf.addPage([jpg.width, jpg.height]);
+        page.drawImage(jpg, { x: 0, y: 0, width: jpg.width, height: jpg.height });
+      }
+      download(await pdf.save(), 'photos.pdf', 'application/pdf');
+      status.textContent = `A PDF with ${files.length} ${files.length === 1 ? 'page' : 'pages'} is downloading.`;
+    } catch {
+      status.textContent = 'One of those pictures could not be used. Try a regular photo.';
+    }
+  });
+</script>

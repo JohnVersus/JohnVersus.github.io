@@ -1,0 +1,46 @@
+---
+import Tool from '../../layouts/Tool.astro';
+---
+
+<Tool
+  title="QR code"
+  description="Type a link or a short note. A code appears here, ready to save as a picture."
+>
+  <form class="panel" id="qr-form">
+    <label class="field">
+      Link or note
+      <input id="qr-text" type="text" placeholder="https://johnversus.dev/tools" required />
+    </label>
+    <div class="row" style="margin-top: 0.8rem">
+      <button type="submit">Make the code</button>
+      <button type="button" class="ghost" id="qr-save" hidden>Download picture</button>
+    </div>
+    <div class="result" id="qr-result" hidden>
+      <canvas class="qr" id="qr-canvas" width="280" height="280"></canvas>
+    </div>
+  </form>
+</Tool>
+
+<script>
+  import QRCode from 'qrcode';
+
+  const form = document.querySelector<HTMLFormElement>('#qr-form')!;
+  const input = document.querySelector<HTMLInputElement>('#qr-text')!;
+  const canvas = document.querySelector<HTMLCanvasElement>('#qr-canvas')!;
+  const result = document.querySelector<HTMLDivElement>('#qr-result')!;
+  const save = document.querySelector<HTMLButtonElement>('#qr-save')!;
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    await QRCode.toCanvas(canvas, input.value.trim(), { width: 560, margin: 1, color: { dark: '#10141c', light: '#fffdf8' } });
+    result.hidden = false;
+    save.hidden = false;
+  });
+
+  save.addEventListener('click', () => {
+    const link = document.createElement('a');
+    link.href = canvas.toDataURL('image/png');
+    link.download = 'qr-code.png';
+    link.click();
+  });
+</script>

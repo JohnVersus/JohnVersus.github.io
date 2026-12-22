@@ -1,0 +1,87 @@
+---
+import Tool from '../../layouts/Tool.astro';
+---
+
+<Tool
+  title="Join PDFs"
+  description="Choose a few PDFs and put them into one file, in the order you want. Locked PDFs cannot be opened here."
+>
+  <form class="panel" id="merge-form">
+    <label class="filebtn">
+      Add PDFs
+      <input id="pdfs" type="file" accept="application/pdf,.pdf" multiple />
+    </label>
+    <div class="list" id="pdf-list"></div>
+    <button type="submit" id="merge" disabled>Join into one PDF</button>
+    <p class="status" id="merge-status"></p>
+  </form>
+</Tool>
+
+<script>
+  import { PDFDocument } from 'pdf-lib';
+  import { download } from '../../scripts/files';
+
+  const input = document.querySelector<HTMLInputElement>('#pdfs')!;
+  const list = document.querySelector<HTMLDivElement>('#pdf-list')!;
+  const button = document.querySelector<HTMLButtonElement>('#merge')!;
+  const status = document.querySelector('#merge-status')!;
+  let files: File[] = [];
+
+  const paint = () => {
+    list.replaceChildren();
+    files.forEach((file, index) => {
+      const row = document.createElement('div');
+      const name = document.createElement('span');
+      name.textContent = file.name;
+      const controls = document.createElement('span');
+      const up = document.createElement('button');
+      up.type = 'button';
+      up.className = 'ghost';
+      up.textContent = 'Up';
+      up.disabled = index === 0;
+      up.addEventListener('click', () => {
+        [files[index - 1], files[index]] = [files[index], files[index - 1]];
+        paint();
+      });
+      const down = document.createElement('button');
+      down.type = 'button';
+      down.className = 'ghost';
+      down.textContent = 'Down';
+      down.disabled = index === files.length - 1;
+      down.addEventListener('click', () => {
+        [files[index + 1], files[index]] = [files[index], files[index + 1]];
+        paint();
+      });
+      controls.append(up, down);
+      row.append(name, controls);
+      list.append(row);
+    });
+    button.disabled = files.length < 2;
+  };
+
+  input.addEventListener('change', () => {
+    files = [...files, ...Array.from(input.files || [])];
+    input.value = '';
+    status.textContent = '';
+    paint();
+  });
+
+  document.querySelector('#merge-form')!.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    button.disabled = true;
+    status.textContent = 'Joining the pages…';
+    try {
+      const out = await PDFDocument.create();
+      for (const file of files) {
+        const source = await PDFDocument.load(await file.arrayBuffer());
+        const pages = await out.copyPages(source, source.getPageIndices());
+        pages.forEach((page) => out.addPage(page));
+      }
+      download(await out.save(), 'joined.pdf', 'application/pdf');
+      status.textContent = 'Your joined PDF is downloading.';
+    } catch {
+      status.textContent = 'One of those PDFs could not be opened. A locked file needs its password first.';
+    }
+    button.disabled = files.length < 2;
+  });
+</script>

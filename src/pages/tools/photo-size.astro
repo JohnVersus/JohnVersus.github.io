@@ -1,0 +1,126 @@
+---
+import Tool from '../../layouts/Tool.astro';
+---
+
+<Tool
+  title="Shrink a photo"
+  description="Choose a picture and a size. The page makes a smaller copy you can download. Handy for college forms that ask for 50KB or 100KB."
+>
+  <form class="panel" id="photo-form">
+    <div class="row">
+      <label class="filebtn">
+        Choose a photo
+        <input id="photo" type="file" accept="image/*" required />
+      </label>
+      <label class="field">
+        Size in KB
+        <input id="target" type="number" min="10" max="5000" value="50" />
+      </label>
+      <button type="submit">Make it smaller</button>
+    </div>
+    <div class="choices" id="presets">
+      <button type="button" class="ghost" data-kb="20">20 KB</button>
+      <button type="button" class="ghost" data-kb="50">50 KB</button>
+      <button type="button" class="ghost" data-kb="100">100 KB</button>
+      <button type="button" class="ghost" data-kb="200">200 KB</button>
+    </div>
+    <p class="status" id="status">A normal photo works best. If a phone picture will not open, save it as a regular photo first.</p>
+    <div class="result" id="result" hidden>
+      <p class="big" id="out-size"></p>
+      <p class="note" id="out-note"></p>
+      <button type="button" id="save">Download photo</button>
+    </div>
+  </form>
+</Tool>
+
+<script>
+  import { download, prettySize } from '../../scripts/files';
+
+  const form = document.querySelector<HTMLFormElement>('#photo-form')!;
+  const fileInput = document.querySelector<HTMLInputElement>('#photo')!;
+  const targetInput = document.querySelector<HTMLInputElement>('#target')!;
+  const status = document.querySelector<HTMLParagraphElement>('#status')!;
+  const result = document.querySelector<HTMLDivElement>('#result')!;
+  const outSize = document.querySelector<HTMLParagraphElement>('#out-size')!;
+  const outNote = document.querySelector<HTMLParagraphElement>('#out-note')!;
+  const save = document.querySelector<HTMLButtonElement>('#save')!;
+  let ready: Blob | null = null;
+
+  document.querySelectorAll<HTMLButtonElement>('[data-kb]').forEach((button) => {
+    button.addEventListener('click', () => {
+      targetInput.value = button.dataset.kb || '50';
+    });
+  });
+
+  async function jpeg(bitmap: ImageBitmap, width: number, height: number, quality: number) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('This browser could not prepare the picture.');
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+    if (!blob) throw new Error('This browser could not save the picture.');
+    return blob;
+  }
+
+  async function fit(bitmap: ImageBitmap, target: number) {
+    let width = bitmap.width;
+    let height = bitmap.height;
+    const longest = Math.max(width, height);
+    if (longest > 2400) {
+      const scale = 2400 / longest;
+      width = Math.round(width * scale);
+      height = Math.round(height * scale);
+    }
+    let best: Blob | null = null;
+    for (let round = 0; round < 9; round++) {
+      let low = 0.35;
+      let high = 0.92;
+      let chosen: Blob | null = null;
+      for (let step = 0; step < 7; step++) {
+        const quality = (low + high) / 2;
+        const blob = await jpeg(bitmap, width, height, quality);
+        if (blob.size <= target) {
+          chosen = blob;
+          low = quality;
+        } else {
+          high = quality;
+        }
+      }
+      if (chosen) return chosen;
+      best = await jpeg(bitmap, width, height, 0.35);
+      if (width <= 280 || height <= 280) return best;
+      width = Math.round(width * 0.82);
+      height = Math.round(height * 0.82);
+    }
+    return best!;
+  }
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    const target = Math.max(10, Number(targetInput.value) || 50) * 1024;
+    status.textContent = 'Making a smaller copy…';
+    result.hidden = true;
+    try {
+      const bitmap = await createImageBitmap(file);
+      ready = await fit(bitmap, target);
+      bitmap.close();
+      outSize.textContent = prettySize(ready.size);
+      outNote.textContent =
+        ready.size <= target
+          ? `It fits under ${prettySize(target)}. The original was ${prettySize(file.size)}.`
+          : `This is as small as it would go. The original was ${prettySize(file.size)}.`;
+      result.hidden = false;
+      status.textContent = 'Ready to download.';
+    } catch {
+      status.textContent = 'That picture could not be opened. Try saving it as a regular photo first.';
+    }
+  });
+
+  save.addEventListener('click', () => {
+    if (ready) download(ready, 'smaller-photo.jpg');
+  });
+</script>

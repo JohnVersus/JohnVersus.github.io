@@ -1,0 +1,107 @@
+---
+import Tool from '../../layouts/Tool.astro';
+---
+
+<Tool
+  title="Shrink a PDF"
+  description="This makes a simpler copy by turning each page into a picture. Text will look a little softer. It works best on a PDF of a few pages, up to 20."
+>
+  <form class="panel" id="shrink-form">
+    <div class="row">
+      <label class="filebtn">
+        Choose a PDF
+        <input id="pdf" type="file" accept="application/pdf,.pdf" required />
+      </label>
+      <label class="field">
+        Aim for KB
+        <input id="aim" type="number" min="50" max="20000" value="200" />
+      </label>
+      <button type="submit" id="shrink">Make a smaller copy</button>
+    </div>
+    <div class="choices">
+      <button type="button" class="ghost" data-kb="100">100 KB</button>
+      <button type="button" class="ghost" data-kb="200">200 KB</button>
+      <button type="button" class="ghost" data-kb="500">500 KB</button>
+      <button type="button" class="ghost" data-kb="1000">1 MB</button>
+    </div>
+    <p class="status" id="shrink-status">The original file stays on your device.</p>
+  </form>
+</Tool>
+
+<script>
+  import { PDFDocument } from 'pdf-lib';
+  import { download, prettySize } from '../../scripts/files';
+
+  const aim = document.querySelector<HTMLInputElement>('#aim')!;
+  const status = document.querySelector('#shrink-status')!;
+  const button = document.querySelector<HTMLButtonElement>('#shrink')!;
+
+  document.querySelectorAll<HTMLButtonElement>('[data-kb]').forEach((item) => {
+    item.addEventListener('click', () => {
+      aim.value = item.dataset.kb || '200';
+    });
+  });
+
+  async function pagesToJpegs(file: File, scale: number, quality: number) {
+    const pdfjs = await import('pdfjs-dist');
+    const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
+    pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    if (doc.numPages > 20) throw new Error('long');
+    const images: Uint8Array[] = [];
+    for (let number = 1; number <= doc.numPages; number++) {
+      const page = await doc.getPage(number);
+      const view = page.getViewport({ scale });
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.floor(view.width));
+      canvas.height = Math.max(1, Math.floor(view.height));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('canvas');
+      await page.render({ canvasContext: ctx, viewport: view, canvas }).promise;
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
+      if (!blob) throw new Error('jpeg');
+      images.push(new Uint8Array(await blob.arrayBuffer()));
+    }
+    return images;
+  }
+
+  async function build(images: Uint8Array[]) {
+    const pdf = await PDFDocument.create();
+    for (const bytes of images) {
+      const image = await pdf.embedJpg(bytes);
+      const page = pdf.addPage([image.width, image.height]);
+      page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
+    }
+    return pdf.save();
+  }
+
+  document.querySelector('#shrink-form')!.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const file = document.querySelector<HTMLInputElement>('#pdf')!.files?.[0];
+    if (!file) return;
+    const target = Math.max(50, Number(aim.value) || 200) * 1024;
+    button.disabled = true;
+    status.textContent = 'Making a simpler copy. A longer PDF can take a quiet minute.';
+    try {
+      let scale = 1.15;
+      let quality = 0.72;
+      let bytes = await build(await pagesToJpegs(file, scale, quality));
+      for (let attempt = 0; attempt < 4 && bytes.length > target; attempt++) {
+        scale *= 0.78;
+        quality = Math.max(0.42, quality - 0.08);
+        bytes = await build(await pagesToJpegs(file, scale, quality));
+      }
+      download(bytes, 'smaller.pdf', 'application/pdf');
+      status.textContent =
+        bytes.length <= target
+          ? `The new copy is ${prettySize(bytes.length)}, under your aim. The original was ${prettySize(file.size)}.`
+          : `The new copy is ${prettySize(bytes.length)}. That was as small as this gentler copy would go.`;
+    } catch (error) {
+      status.textContent =
+        error instanceof Error && error.message === 'long'
+          ? 'This one has more than 20 pages. Try a shorter PDF.'
+          : 'That PDF could not be opened. A locked file needs its password first.';
+    }
+    button.disabled = false;
+  });
+</script>

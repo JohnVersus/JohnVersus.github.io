@@ -1,0 +1,41 @@
+---
+import Tool from '../../layouts/Tool.astro';
+---
+
+<Tool
+  title="Word counter"
+  description="Paste an essay, a caption, or some notes. The counts update as you type, and nothing is sent away."
+>
+  <div class="panel">
+    <label class="field">
+      Your writing
+      <textarea id="writing" placeholder="Paste here…"></textarea>
+    </label>
+    <div class="stats">
+      <div class="stat"><span>Words</span><strong id="words">0</strong></div>
+      <div class="stat"><span>Characters</span><strong id="chars">0</strong></div>
+      <div class="stat"><span>Without spaces</span><strong id="nospace">0</strong></div>
+      <div class="stat"><span>Reading time</span><strong id="time">0 min</strong></div>
+    </div>
+  </div>
+</Tool>
+
+<script>
+  const box = document.querySelector<HTMLTextAreaElement>('#writing')!;
+  const words = document.querySelector('#words')!;
+  const chars = document.querySelector('#chars')!;
+  const nospace = document.querySelector('#nospace')!;
+  const time = document.querySelector('#time')!;
+
+  const paint = () => {
+    const text = box.value;
+    const count = text.trim() ? text.trim().split(/\s+/).length : 0;
+    words.textContent = String(count);
+    chars.textContent = String(text.length);
+    nospace.textContent = String(text.replace(/\s/g, '').length);
+    const minutes = Math.max(count ? 1 : 0, Math.round(count / 200));
+    time.textContent = count ? `${minutes} min` : '0 min';
+  };
+
+  box.addEventListener('input', paint);
+</script>

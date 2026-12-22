@@ -1,0 +1,104 @@
+---
+import Tool from '../../layouts/Tool.astro';
+---
+
+<Tool
+  title="Study timer"
+  description="Twenty-five quiet minutes, then a five minute break. You can change the minutes if you like."
+>
+  <div class="panel">
+    <p class="big" id="clock">25:00</p>
+    <p class="status" id="phase">Ready to focus</p>
+    <div class="row">
+      <label class="field">
+        Focus minutes
+        <input id="focus" type="number" min="1" max="120" value="25" />
+      </label>
+      <label class="field">
+        Break minutes
+        <input id="rest" type="number" min="1" max="60" value="5" />
+      </label>
+    </div>
+    <div class="row" style="margin-top: 0.8rem">
+      <button type="button" id="start">Start</button>
+      <button type="button" class="ghost" id="pause">Pause</button>
+      <button type="button" class="ghost" id="reset">Reset</button>
+    </div>
+  </div>
+</Tool>
+
+<script>
+  const clock = document.querySelector('#clock')!;
+  const phase = document.querySelector('#phase')!;
+  const focusInput = document.querySelector<HTMLInputElement>('#focus')!;
+  const restInput = document.querySelector<HTMLInputElement>('#rest')!;
+  const start = document.querySelector<HTMLButtonElement>('#start')!;
+  const pause = document.querySelector<HTMLButtonElement>('#pause')!;
+  let mode: 'focus' | 'rest' = 'focus';
+  let remaining = 25 * 60;
+  let timer: ReturnType<typeof setInterval> | null = null;
+  let running = false;
+  let started = false;
+
+  const show = () => {
+    const minutes = Math.floor(remaining / 60);
+    const seconds = remaining % 60;
+    clock.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  };
+
+  const chime = () => {
+    const audio = new AudioContext();
+    const tone = audio.createOscillator();
+    const level = audio.createGain();
+    tone.frequency.value = 528;
+    level.gain.value = 0.04;
+    tone.connect(level);
+    level.connect(audio.destination);
+    tone.start();
+    tone.stop(audio.currentTime + 0.25);
+  };
+
+  const tick = () => {
+    remaining -= 1;
+    if (remaining <= 0) {
+      chime();
+      mode = mode === 'focus' ? 'rest' : 'focus';
+      const minutes = Number(mode === 'focus' ? focusInput.value : restInput.value) || 1;
+      remaining = minutes * 60;
+      phase.textContent = mode === 'focus' ? 'Time to focus again' : 'Take a short break';
+    }
+    show();
+  };
+
+  start.addEventListener('click', () => {
+    if (running) return;
+    if (!started) {
+      const minutes = Number(focusInput.value) || 25;
+      remaining = minutes * 60;
+      mode = 'focus';
+      started = true;
+      show();
+    }
+    running = true;
+    phase.textContent = mode === 'focus' ? 'Focusing' : 'On a break';
+    timer = setInterval(tick, 1000);
+  });
+
+  pause.addEventListener('click', () => {
+    if (timer) clearInterval(timer);
+    timer = null;
+    running = false;
+    phase.textContent = 'Paused';
+  });
+
+  document.querySelector('#reset')!.addEventListener('click', () => {
+    if (timer) clearInterval(timer);
+    timer = null;
+    running = false;
+    started = false;
+    mode = 'focus';
+    remaining = (Number(focusInput.value) || 25) * 60;
+    phase.textContent = 'Ready to focus';
+    show();
+  });
+</script>

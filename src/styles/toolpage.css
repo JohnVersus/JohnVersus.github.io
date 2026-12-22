@@ -1,0 +1,243 @@
+.tooltop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+}
+
+.tooltop a {
+  color: #0f766e;
+  font-weight: 650;
+}
+
+.brand {
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1.15rem;
+  letter-spacing: -0.03em;
+  color: #10141c;
+}
+
+.toolmain {
+  width: min(46rem, calc(100% - 2rem));
+  margin: 0 auto 3rem;
+}
+
+.toolmain h1 {
+  margin: 0.4rem 0 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(2.1rem, 5vw, 3.2rem);
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.quiet {
+  margin: 0.8rem 0 0;
+  color: #4b5565;
+  line-height: 1.6;
+}
+
+.panel {
+  margin-top: 1.4rem;
+  padding: 1.15rem;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(12, 18, 28, 0.1);
+  background: #fffdf8;
+  box-shadow: 0 12px 32px rgba(16, 20, 28, 0.05);
+}
+
+.row,
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+label.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: #4b5565;
+  font-size: 0.82rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+input[type='text'],
+input[type='number'],
+input[type='url'],
+textarea,
+select {
+  width: 100%;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(12, 18, 28, 0.14);
+  background: #f3f1ea;
+  color: #10141c;
+}
+
+textarea {
+  min-height: 10rem;
+  resize: vertical;
+}
+
+button,
+.filebtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0f766e, #1d4ed8);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.ghost,
+.filebtn.ghost {
+  background: transparent;
+  color: #10141c;
+  border: 1px solid rgba(12, 18, 28, 0.14);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.filebtn input {
+  display: none;
+}
+
+.note,
+.status {
+  margin: 0.8rem 0 0;
+  color: #4b5565;
+  line-height: 1.5;
+}
+
+.result {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(12, 18, 28, 0.08);
+}
+
+.big {
+  margin: 0;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(2.6rem, 8vw, 4.5rem);
+  letter-spacing: -0.04em;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+
+.stat {
+  padding: 0.8rem 0.9rem;
+  border-radius: 0.9rem;
+  background: rgba(12, 18, 28, 0.03);
+}
+
+.stat span {
+  display: block;
+  color: #6b7280;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.stat strong {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 1.25rem;
+}
+
+.course {
+  display: grid;
+  grid-template-columns: 1fr 6.5rem auto;
+  gap: 0.45rem;
+  margin-bottom: 0.45rem;
+}
+
+.cards {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.flip {
+  min-height: 11rem;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  border-radius: 1rem;
+  background: #f3f1ea;
+  text-align: center;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1.45rem;
+  cursor: pointer;
+}
+
+.hub {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.hub a {
+  display: block;
+  padding: 1rem 1.05rem;
+  border-radius: 1.1rem;
+  border: 1px solid rgba(12, 18, 28, 0.1);
+  background: #fffdf8;
+}
+
+.hub strong {
+  display: block;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: 1.15rem;
+}
+
+.hub span {
+  display: block;
+  margin-top: 0.3rem;
+  color: #4b5565;
+  line-height: 1.45;
+}
+
+.list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.8rem 0;
+}
+
+.list div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+canvas.qr {
+  width: min(100%, 280px);
+  height: auto;
+  background: white;
+  border-radius: 0.8rem;
+}
+
+@media (max-width: 720px) {
+  .hub,
+  .stats,
+  .course {
+    grid-template-columns: 1fr;
+  }
+}

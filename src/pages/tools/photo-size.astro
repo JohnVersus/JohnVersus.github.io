@@ -27,6 +27,7 @@ import Tool from '../../layouts/Tool.astro';
     <p class="status" id="status">A normal photo works best. If a phone picture will not open, save it as a regular photo first.</p>
     <div class="result" id="result" hidden>
       <p class="big" id="out-size"></p>
+      <img class="preview" id="out-preview" alt="The smaller photo" />
       <p class="note" id="out-note"></p>
       <button type="button" id="save">Download photo</button>
     </div>
@@ -35,6 +36,7 @@ import Tool from '../../layouts/Tool.astro';
 
 <script>
   import { download, prettySize } from '../../scripts/files';
+  import { bindSizePresets, fitPhoto } from '../../scripts/photo';
 
   const form = document.querySelector<HTMLFormElement>('#photo-form')!;
   const fileInput = document.querySelector<HTMLInputElement>('#photo')!;
@@ -43,59 +45,16 @@ import Tool from '../../layouts/Tool.astro';
   const result = document.querySelector<HTMLDivElement>('#result')!;
   const outSize = document.querySelector<HTMLParagraphElement>('#out-size')!;
   const outNote = document.querySelector<HTMLParagraphElement>('#out-note')!;
+  const preview = document.querySelector<HTMLImageElement>('#out-preview')!;
   const save = document.querySelector<HTMLButtonElement>('#save')!;
   let ready: Blob | null = null;
+  let previewUrl = '';
 
-  document.querySelectorAll<HTMLButtonElement>('[data-kb]').forEach((button) => {
-    button.addEventListener('click', () => {
-      targetInput.value = button.dataset.kb || '50';
-    });
+  bindSizePresets(form, targetInput);
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files?.[0];
+    if (file) status.textContent = file.name;
   });
-
-  async function jpeg(bitmap: ImageBitmap, width: number, height: number, quality: number) {
-    const canvas = document.createElement('canvas');
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('This browser could not prepare the picture.');
-    ctx.drawImage(bitmap, 0, 0, width, height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
-    if (!blob) throw new Error('This browser could not save the picture.');
-    return blob;
-  }
-
-  async function fit(bitmap: ImageBitmap, target: number) {
-    let width = bitmap.width;
-    let height = bitmap.height;
-    const longest = Math.max(width, height);
-    if (longest > 2400) {
-      const scale = 2400 / longest;
-      width = Math.round(width * scale);
-      height = Math.round(height * scale);
-    }
-    let best: Blob | null = null;
-    for (let round = 0; round < 9; round++) {
-      let low = 0.35;
-      let high = 0.92;
-      let chosen: Blob | null = null;
-      for (let step = 0; step < 7; step++) {
-        const quality = (low + high) / 2;
-        const blob = await jpeg(bitmap, width, height, quality);
-        if (blob.size <= target) {
-          chosen = blob;
-          low = quality;
-        } else {
-          high = quality;
-        }
-      }
-      if (chosen) return chosen;
-      best = await jpeg(bitmap, width, height, 0.35);
-      if (width <= 280 || height <= 280) return best;
-      width = Math.round(width * 0.82);
-      height = Math.round(height * 0.82);
-    }
-    return best!;
-  }
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -105,9 +64,10 @@ import Tool from '../../layouts/Tool.astro';
     status.textContent = 'Making a smaller copy…';
     result.hidden = true;
     try {
-      const bitmap = await createImageBitmap(file);
-      ready = await fit(bitmap, target);
-      bitmap.close();
+      ready = await fitPhoto(file, target);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(ready);
+      preview.src = previewUrl;
       outSize.textContent = prettySize(ready.size);
       outNote.textContent =
         ready.size <= target

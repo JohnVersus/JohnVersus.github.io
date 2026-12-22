@@ -20,30 +20,32 @@ import Tool from '../../layouts/Tool.astro';
         <input id="year" type="text" inputmode="numeric" placeholder="2024" />
       </label>
     </div>
-    <label class="field" style="margin-top: 0.7rem">
-      Author
-      <input id="author" type="text" placeholder="Ada Lovelace" />
-    </label>
-    <label class="field" style="margin-top: 0.7rem">
-      Title
-      <input id="title" type="text" required placeholder="The name of the work" />
-    </label>
-    <label class="field" style="margin-top: 0.7rem">
-      Website or publisher
-      <input id="source" type="text" placeholder="The site or the publisher" />
-    </label>
-    <label class="field" style="margin-top: 0.7rem">
-      Link, if there is one
-      <input id="link" type="url" placeholder="https://" />
-    </label>
-    <div class="row" style="margin-top: 0.9rem">
+    <div class="stack">
+      <label class="field">
+        Author
+        <input id="author" type="text" placeholder="Ada Lovelace" />
+      </label>
+      <label class="field">
+        Title
+        <input id="title" type="text" required placeholder="The name of the work" />
+      </label>
+      <label class="field">
+        Website or publisher
+        <input id="source" type="text" placeholder="The site or the publisher" />
+      </label>
+      <label class="field">
+        Link, if there is one
+        <input id="link" type="url" placeholder="https://" />
+      </label>
+    </div>
+    <div class="row stack-top">
       <button type="submit">Write the citations</button>
     </div>
     <div class="result" id="cite-out" hidden>
-      <p class="note"><strong>APA</strong></p>
-      <p id="apa"></p>
-      <p class="note"><strong>MLA</strong></p>
-      <p id="mla"></p>
+      <p class="note">APA</p>
+      <p class="cite-line" id="apa"></p>
+      <p class="note">MLA</p>
+      <p class="cite-line" id="mla"></p>
       <button type="button" class="ghost" id="copy">Copy both</button>
     </div>
   </form>

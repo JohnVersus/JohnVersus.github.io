@@ -12,7 +12,7 @@ import Tool from '../../layouts/Tool.astro';
       <select id="college"></select>
     </label>
     <p class="note" id="college-note"></p>
-    <div id="courses" style="margin-top: 0.8rem"></div>
+    <div class="courses" id="courses"></div>
     <div class="row">
       <button type="button" class="ghost" id="add-course">Add a course</button>
       <button type="submit">Work out the GPA</button>
@@ -116,7 +116,7 @@ import Tool from '../../layouts/Tool.astro';
     colleges[key].grades.forEach(([letter, points]) => {
       const option = document.createElement('option');
       option.value = String(points);
-      option.textContent = `${letter} · ${points}`;
+      option.textContent = `${letter} (${points})`;
       grade.append(option);
     });
     const credits = document.createElement('input');

@@ -1,13 +1,12 @@
 :root {
-  --font-display: 'Syne', system-ui, sans-serif;
-  --font-body: 'Outfit', system-ui, sans-serif;
-  --bg: #f3f1ea;
-  --bg-elevated: #fffdf8;
-  --text: #10141c;
-  --text-muted: #4b5565;
-  --primary: #0f766e;
-  --secondary: #1d4ed8;
-  --accent: #b45309;
+  --ink: #1c2430;
+  --quiet: #3e4c59;
+  --paper: #f3f6f7;
+  --sheet: #ffffff;
+  --line: #d5dee5;
+  --stamp: #0f5e5a;
+  --stamp-deep: #0a4542;
+  --font: 'Familjen Grotesk', 'Segoe UI', sans-serif;
 }
 
 *,
@@ -22,36 +21,29 @@ html {
 
 html,
 body {
-  padding: 0;
   margin: 0;
+  padding: 0;
   min-height: 100%;
-  font-family: var(--font-body), system-ui, sans-serif;
-  background: var(--bg);
-  color: var(--text);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  position: relative;
-  overflow-x: hidden;
-}
-
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 80% 60% at 10% -10%, rgba(15, 118, 110, 0.12), transparent 55%),
-    radial-gradient(ellipse 70% 50% at 95% 15%, rgba(29, 78, 216, 0.08), transparent 50%),
-    var(--bg);
+  min-height: 100vh;
 }
 
 a {
-  color: inherit;
-  text-decoration: none;
+  color: var(--stamp);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--stamp-deep);
 }
 
 img {
@@ -61,64 +53,230 @@ img {
 
 button,
 input,
-textarea {
+textarea,
+select {
   font: inherit;
-  color: inherit;
+  color: var(--ink);
+}
+
+::placeholder {
+  color: #7b8794;
 }
 
 ::selection {
-  background: var(--primary);
-  color: #ffffff;
+  background: #d5ebe8;
+  color: var(--ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--primary);
+  outline: 2px solid var(--stamp);
   outline-offset: 3px;
 }
 
-.sectionEyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 0.85rem;
-  padding: 0.35rem 0.75rem;
-  border-radius: 999px;
-  border: 1px solid rgba(12, 18, 28, 0.1);
-  background: rgba(255, 253, 248, 0.9);
-  color: var(--primary);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+.site-header,
+.site-footer,
+.column {
+  width: min(44rem, calc(100% - 2rem));
+  margin-inline: auto;
 }
 
-.sectionTitle {
-  margin: 0;
-  font-family: var(--font-display), system-ui, sans-serif;
-  font-size: clamp(2.25rem, 5vw, 3.75rem);
+.site-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  flex-wrap: wrap;
+  padding: 1.15rem 0 0.2rem;
+}
+
+.site-name {
+  color: var(--ink);
+  font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: -0.03em;
-  line-height: 1.05;
-  color: var(--text);
+  text-decoration: none;
 }
 
-.sectionLead {
-  margin: 0.85rem 0 0;
-  max-width: 38rem;
-  color: var(--text-muted);
-  font-size: clamp(1rem, 1.6vw, 1.15rem);
-  line-height: 1.65;
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem 1.1rem;
 }
 
-.gradientText {
-  background: linear-gradient(120deg, #0f766e 0%, #1d4ed8 50%, #b45309 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.site-nav a {
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
 }
 
-.ambientOrb {
+.site-nav a:hover,
+.site-nav a[aria-current='page'] {
+  color: var(--stamp);
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.15rem;
+  padding: 2.75rem 0 2.2rem;
+  color: var(--quiet);
+}
+
+.site-footer a {
+  color: var(--quiet);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.site-footer a:hover {
+  color: var(--ink);
+}
+
+h1,
+h2,
+.job-name {
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+}
+
+button,
+.filebtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--stamp);
+  border-radius: 6px;
+  background: var(--stamp);
+  color: #f4fffe;
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+button:hover,
+.filebtn:hover {
+  background: var(--stamp-deep);
+  border-color: var(--stamp-deep);
+  color: #f4fffe;
+}
+
+button.ghost,
+.filebtn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+  font-weight: 600;
+}
+
+button.ghost:hover,
+.filebtn.ghost:hover {
+  background: transparent;
+  color: var(--stamp);
+  border-color: var(--stamp);
+}
+
+button[aria-pressed='true'],
+button[aria-pressed='true']:hover {
+  background: var(--stamp);
+  border-color: var(--stamp);
+  color: #f4fffe;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.filebtn input {
   display: none;
+}
+
+label.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: var(--quiet);
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+input[type='text'],
+input[type='number'],
+input[type='url'],
+textarea,
+select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 0.75rem;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 1rem;
+}
+
+textarea {
+  min-height: 9rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.panel {
+  margin-top: 1.35rem;
+  padding: 1.15rem 1.1rem 1.25rem;
+  background: var(--sheet);
+  border: 0;
+  border-left: 4px solid var(--stamp);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.row,
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: end;
+}
+
+.choices,
+.stack-top,
+.stack {
+  margin-top: 0.85rem;
+}
+
+.panel > .choices:first-child,
+.panel > .row:first-child {
+  margin-top: 0;
+}
+
+.row .field {
+  flex: 1 1 8rem;
+}
+
+.note,
+.status,
+.quiet {
+  color: var(--quiet);
+  line-height: 1.5;
+}
+
+.preview {
+  width: min(100%, 16rem);
+  margin: 0.35rem 0 0.85rem;
+  background: #e6eef1;
+}
+
+@media (max-width: 560px) {
+  .panel .row > button,
+  .panel .row > .filebtn,
+  .panel .row > .field {
+    flex: 1 1 100%;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

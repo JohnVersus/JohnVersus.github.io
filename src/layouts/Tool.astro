@@ -1,7 +1,8 @@
 ---
 import '../styles/global.css';
 import '../styles/toolpage.css';
-import Footer from '../components/Footer.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 
 interface Props {
   title: string;
@@ -9,7 +10,6 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
-const pageTitle = `${title} — John Versus`;
 ---
 
 <!doctype html>
@@ -18,29 +18,25 @@ const pageTitle = `${title} — John Versus`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#f3f1ea" />
+    <meta name="theme-color" content="#f3f6f7" />
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon/favicon-32x32.png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap"
       rel="stylesheet"
     />
-    <title>{pageTitle}</title>
+    <title>{title}</title>
   </head>
   <body>
-    <header class="tooltop">
-      <a class="brand" href="/">John Versus</a>
-      <a href="/tools">All tools</a>
-    </header>
-    <main class="toolmain">
-      <p class="sectionEyebrow">Stays on your device</p>
+    <SiteHeader />
+    <main class="column toolmain">
       <h1>{title}</h1>
       <p class="quiet">{description}</p>
       <slot />
     </main>
-    <Footer />
+    <SiteFooter />
   </body>
 </html>

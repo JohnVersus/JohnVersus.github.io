@@ -1,13 +1,11 @@
 ---
 import '../styles/global.css';
-import '../styles/page.css';
-import Navbar from '../components/Navbar.astro';
-import Footer from '../components/Footer.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 
-const title = 'John Versus — Engineer & Builder';
+const title = 'John Versus — tools for college forms';
 const description =
-  'Portfolio of John Versus — self-taught full-stack engineer building polished web products, developer tools, and AI-powered apps.';
-const image = 'https://i.ibb.co/hsN3QLh/image.png';
+  'Free tools for college. Shrink a photo to the size a form allows, join PDFs, and calculate GPA. Your files stay on your device.';
 ---
 
 <!doctype html>
@@ -16,7 +14,7 @@ const image = 'https://i.ibb.co/hsN3QLh/image.png';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#f3f1ea" />
+    <meta name="theme-color" content="#f3f6f7" />
     <meta name="description" content={description} />
     <meta name="application-name" content="John Versus" />
     <link rel="icon" href="/favicon/favicon-32x32.png" sizes="32x32" />
@@ -26,7 +24,7 @@ const image = 'https://i.ibb.co/hsN3QLh/image.png';
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap"
       rel="stylesheet"
     />
     <title>{title}</title>
@@ -35,16 +33,15 @@ const image = 'https://i.ibb.co/hsN3QLh/image.png';
     <meta property="og:url" content="https://johnversus.dev" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:image" content={image} />
-    <meta property="og:locale" content="en_US" />
+    <meta property="og:image" content="https://i.ibb.co/hsN3QLh/image.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={image} />
+    <meta name="twitter:image" content="https://i.ibb.co/hsN3QLh/image.png" />
   </head>
   <body>
+    <SiteHeader />
     <slot />
-    <Navbar />
-    <Footer />
+    <SiteFooter />
   </body>
 </html>

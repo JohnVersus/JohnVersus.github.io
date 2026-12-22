@@ -11,7 +11,7 @@ import Tool from '../../layouts/Tool.astro';
       Link or note
       <input id="qr-text" type="text" placeholder="https://johnversus.dev/tools" required />
     </label>
-    <div class="row" style="margin-top: 0.8rem">
+    <div class="row stack-top">
       <button type="submit">Make the code</button>
       <button type="button" class="ghost" id="qr-save" hidden>Download picture</button>
     </div>
@@ -32,7 +32,7 @@ import Tool from '../../layouts/Tool.astro';
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    await QRCode.toCanvas(canvas, input.value.trim(), { width: 560, margin: 1, color: { dark: '#10141c', light: '#fffdf8' } });
+    await QRCode.toCanvas(canvas, input.value.trim(), { width: 560, margin: 1, color: { dark: '#1c2430', light: '#ffffff' } });
     result.hidden = false;
     save.hidden = false;
   });

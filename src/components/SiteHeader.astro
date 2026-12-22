@@ -1,0 +1,12 @@
+---
+const path = Astro.url.pathname;
+---
+
+<header class="site-header">
+  <a class="site-name" href="/">John Versus</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="/tools" aria-current={path.startsWith('/tools') ? 'page' : undefined}>Tools</a>
+    <a href="/#work">Work</a>
+    <a href="/#contact">Contact</a>
+  </nav>
+</header>

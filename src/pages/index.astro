@@ -1,20 +1,222 @@
 ---
 import Base from '../layouts/Base.astro';
-import About from '../components/About.astro';
-import Tools from '../components/Tools.astro';
-import Contact from '../components/Contact.astro';
+import '../styles/home.css';
+import { studentTools } from '../data/tools';
+
+const others = studentTools.filter((tool) => tool.href !== '/tools/photo-size');
+
+const apps = [
+  {
+    title: 'Animate Code',
+    imageUrl: '/Tools/animate_code.png',
+    githubUrl: 'https://github.com/JohnVersus/animate_code',
+    websiteUrl: 'https://animate-code-pi.vercel.app',
+    description: 'Turn a snippet of code into a short video.',
+  },
+  {
+    title: 'GitHub Social Image Generator',
+    imageUrl: '/Tools/github_social_image_generator.png',
+    githubUrl: 'https://github.com/JohnVersus/github-social-image-generator',
+    websiteUrl: 'https://github-social-image-generator.vercel.app/',
+    description: 'A preview picture for a GitHub repository.',
+  },
+  {
+    title: 'GPT Actions Python Boilerplate',
+    githubUrl: 'https://github.com/JohnVersus/gpt-actions-python-vercel-boilerplate',
+    websiteUrl: 'https://gpt-actions-python-vercel-boilerplate.vercel.app',
+    description: 'A starting point for a custom ChatGPT action.',
+  },
+  {
+    title: 'Solana NFT Minter',
+    githubUrl: 'https://github.com/JohnVersus/solana-nft-minter',
+    description: 'Mint an NFT on Solana.',
+  },
+  {
+    title: 'Solana NFT Explorer',
+    githubUrl: 'https://github.com/JohnVersus/solana-nft-explorer',
+    description: 'See the NFTs in a Solana wallet.',
+  },
+];
 ---
 
 <Base>
-  <main class="page">
-    <section id="about" class="section" aria-labelledby="about-heading">
-      <About />
+  <main class="column">
+    <h1 class="lede">
+      The form wants<br />this photo under
+      <span class="measure" id="home-measure">50 KB</span>
+    </h1>
+    <p class="support">Make the smaller copy here. It stays on your phone, and the original is left alone.</p>
+
+    <form class="panel" id="photo-form">
+      <div class="choices" id="presets">
+        <button type="button" class="ghost" data-kb="20">20 KB</button>
+        <button type="button" class="ghost" data-kb="50">50 KB</button>
+        <button type="button" class="ghost" data-kb="100">100 KB</button>
+        <button type="button" class="ghost" data-kb="200">200 KB</button>
+      </div>
+      <div class="row stack-top">
+        <label class="filebtn">
+          Choose a photo
+          <input id="photo" type="file" accept="image/*" required />
+        </label>
+        <label class="field">
+          Or type a size
+          <input id="target" type="number" min="10" max="5000" value="50" inputmode="numeric" />
+        </label>
+        <button type="submit">Make it smaller</button>
+      </div>
+      <p class="status" id="status">A normal photo works best. If a phone picture will not open, save it as a regular photo first.</p>
+      <div class="result" id="result" hidden>
+        <p class="big" id="out-size"></p>
+        <img class="preview" id="out-preview" alt="The smaller photo" />
+        <p class="note" id="out-note"></p>
+        <button type="button" id="save">Download photo</button>
+      </div>
+    </form>
+
+    <section class="block" aria-labelledby="tools-heading">
+      <h2 id="tools-heading">The other tools</h2>
+      <p class="quiet">Each one runs on this phone. Nothing is uploaded.</p>
+      <ul class="desk-list">
+        {
+          others.map((tool) => (
+            <li>
+              <a href={tool.href}>
+                <span class="job-name">{tool.name}</span>
+                <span class="job-line">{tool.line}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </section>
-    <section id="tools" class="section" aria-labelledby="tools-heading">
-      <Tools />
+
+    <section class="block" id="work" aria-labelledby="work-heading">
+      <h2 id="work-heading">Other things John has built</h2>
+      <ul class="work">
+        {
+          apps.map((app) => (
+            <li>
+              {app.imageUrl ? (
+                <img src={app.imageUrl} alt="" width="160" height="110" />
+              ) : (
+                <div class="work-fallback" aria-hidden="true">
+                  {app.title.slice(0, 1)}
+                </div>
+              )}
+              <div>
+                <h3>{app.title}</h3>
+                <p>{app.description}</p>
+                <div class="work-links">
+                  <a href={app.githubUrl} target="_blank" rel="noreferrer">
+                    GitHub
+                  </a>
+                  <a href={app.websiteUrl ?? app.githubUrl} target="_blank" rel="noreferrer">
+                    {app.websiteUrl ? 'Open' : 'Repository'}
+                  </a>
+                </div>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
     </section>
-    <section id="contact" class="section" aria-labelledby="contact-heading">
-      <Contact />
+
+    <section class="block" id="contact" aria-labelledby="contact-heading">
+      <h2 id="contact-heading">Write to John</h2>
+      <ul class="reach">
+        <li>
+          <a href="https://x.com/johnvs_nagendra" target="_blank" rel="noreferrer">
+            X <span>@johnvs_nagendra</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/JohnVersus" target="_blank" rel="noreferrer">
+            GitHub <span>JohnVersus</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://discord.com/users/JohnVersus#1595" target="_blank" rel="noreferrer">
+            Discord <span>JohnVersus#1595</span>
+          </a>
+        </li>
+      </ul>
+      <form class="note-form" id="note-form">
+        <h3>Send a note</h3>
+        <p class="quiet">This opens an email to John. Nothing is stored here.</p>
+        <label class="field">
+          Message
+          <textarea id="message" name="message" rows="6" required placeholder="Hi John, I have an idea..."></textarea>
+        </label>
+        <div class="row">
+          <button type="submit">Open email</button>
+        </div>
+        <p class="status" id="note-hint" hidden>If nothing opened, email admin@johnversus.dev.</p>
+      </form>
     </section>
   </main>
 </Base>
+
+<script>
+  import { download, prettySize } from '../scripts/files';
+  import { bindSizePresets, fitPhoto } from '../scripts/photo';
+
+  const form = document.querySelector<HTMLFormElement>('#photo-form')!;
+  const fileInput = document.querySelector<HTMLInputElement>('#photo')!;
+  const targetInput = document.querySelector<HTMLInputElement>('#target')!;
+  const status = document.querySelector<HTMLParagraphElement>('#status')!;
+  const result = document.querySelector<HTMLDivElement>('#result')!;
+  const outSize = document.querySelector<HTMLParagraphElement>('#out-size')!;
+  const outNote = document.querySelector<HTMLParagraphElement>('#out-note')!;
+  const preview = document.querySelector<HTMLImageElement>('#out-preview')!;
+  const measure = document.querySelector('#home-measure')!;
+  const save = document.querySelector<HTMLButtonElement>('#save')!;
+  let ready: Blob | null = null;
+  let previewUrl = '';
+
+  bindSizePresets(form, targetInput, (kb) => {
+    measure.textContent = `${kb} KB`;
+  });
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files?.[0];
+    if (file) status.textContent = file.name;
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const file = fileInput.files?.[0];
+    if (!file) return;
+    const target = Math.max(10, Number(targetInput.value) || 50) * 1024;
+    status.textContent = 'Making a smaller copy…';
+    result.hidden = true;
+    try {
+      ready = await fitPhoto(file, target);
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(ready);
+      preview.src = previewUrl;
+      outSize.textContent = prettySize(ready.size);
+      outNote.textContent =
+        ready.size <= target
+          ? `It fits under ${prettySize(target)}. The original was ${prettySize(file.size)}.`
+          : `This is as small as it would go. The original was ${prettySize(file.size)}.`;
+      result.hidden = false;
+      status.textContent = 'Ready to download.';
+    } catch {
+      status.textContent = 'That picture could not be opened. Try saving it as a regular photo first.';
+    }
+  });
+
+  save.addEventListener('click', () => {
+    if (ready) download(ready, 'smaller-photo.jpg');
+  });
+
+  const noteForm = document.querySelector<HTMLFormElement>('#note-form');
+  noteForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const message = String(new FormData(noteForm).get('message') ?? '');
+    const mailto = `mailto:admin@johnversus.dev?subject=${encodeURIComponent('Contacting John')}&body=${encodeURIComponent(`Hi John,\n\n${message}`)}`;
+    window.location.href = mailto;
+    document.getElementById('note-hint')?.removeAttribute('hidden');
+  });
+</script>

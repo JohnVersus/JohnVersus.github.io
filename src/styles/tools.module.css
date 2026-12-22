@@ -57,7 +57,8 @@
   background: #ebe7dc;
 }
 
-.appImage {
+.appImage,
+.fallback {
   width: 100%;
   height: 100%;
   min-height: 10rem;
@@ -66,13 +67,18 @@
   transition: transform 0.4s ease;
 }
 
+.fallback {
+  display: block;
+}
+
 .featured .appImage {
   min-height: 100%;
   object-fit: cover;
   object-position: left center;
 }
 
-.appCard:hover .appImage {
+.appCard:hover .appImage,
+.appCard:hover .fallback {
   transform: scale(1.03);
 }
 

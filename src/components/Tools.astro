@@ -3,16 +3,13 @@ import styles from '../styles/tools.module.css';
 
 type App = {
   title: string;
-  imageUrl: string;
+  imageUrl?: string;
   githubUrl: string;
   websiteUrl?: string;
   description: string;
   tag: string;
   featured?: boolean;
 };
-
-const githubSocial = (repo: string) =>
-  `https://webapi.johnversus.dev/api/generateGithubSocial?repo_url=https://github.com/JohnVersus/${repo}`;
 
 const apps: App[] = [
   {
@@ -34,7 +31,6 @@ const apps: App[] = [
   },
   {
     title: 'GPT Actions Python Boilerplate',
-    imageUrl: githubSocial('gpt-actions-python-vercel-boilerplate'),
     githubUrl: 'https://github.com/JohnVersus/gpt-actions-python-vercel-boilerplate',
     websiteUrl: 'https://gpt-actions-python-vercel-boilerplate.vercel.app',
     description: 'FastAPI + Vercel boilerplate for custom GPT Actions — ship ChatGPT integrations without the setup grind.',
@@ -42,19 +38,25 @@ const apps: App[] = [
   },
   {
     title: 'Solana NFT Minter',
-    imageUrl: githubSocial('solana-nft-minter'),
     githubUrl: 'https://github.com/JohnVersus/solana-nft-minter',
     description: 'A dApp to mint NFTs on the Solana blockchain — wallet-connected minting flow built with Next.js.',
     tag: 'Web3 · Solana',
   },
   {
     title: 'Solana NFT Explorer',
-    imageUrl: githubSocial('solana-nft-explorer'),
     githubUrl: 'https://github.com/JohnVersus/solana-nft-explorer',
     description: 'Explore NFTs held by any Solana wallet — browse collections and metadata in a clean interface.',
     tag: 'Web3 · Solana',
   },
 ];
+
+const repoName = (url: string) => url.replace(/\/$/, '').split('/').pop() ?? 'project';
+
+const hueFor = (name: string) => {
+  let n = 0;
+  for (const ch of name) n = (n * 33 + ch.charCodeAt(0)) % 360;
+  return n;
+};
 ---
 
 <div class={styles.pageContainer}>
@@ -74,7 +76,34 @@ const apps: App[] = [
         apps.map((app) => (
           <article class:list={[styles.appCard, app.featured && styles.featured]}>
             <div class={styles.imageWrap}>
-              <img class={styles.appImage} src={app.imageUrl} alt={app.title} width="640" height="360" loading="lazy" />
+              {
+                app.imageUrl ? (
+                  <img class={styles.appImage} src={app.imageUrl} alt={app.title} width="640" height="360" loading="lazy" />
+                ) : (
+                  <svg class={styles.fallback} viewBox="0 0 640 360" role="img" aria-label={`${app.title} on GitHub`}>
+                    <defs>
+                      <linearGradient id={`wash-${repoName(app.githubUrl)}`} x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color={`hsl(${hueFor(app.title)} 42% 42%)`} />
+                        <stop offset="100%" stop-color="#1d4ed8" />
+                      </linearGradient>
+                    </defs>
+                    <rect width="640" height="360" fill="#f3f1ea" />
+                    <circle cx="540" cy="48" r="150" fill={`url(#wash-${repoName(app.githubUrl)})`} opacity="0.22" />
+                    <circle cx="70" cy="320" r="90" fill="#0f766e" opacity="0.12" />
+                    <text x="48" y="150" fill="#0f766e" font-size="18" font-family="Outfit, system-ui, sans-serif" font-weight="600">
+                      JohnVersus / {repoName(app.githubUrl)}
+                    </text>
+                    <foreignObject x="48" y="172" width="500" height="130">
+                      <div
+                        xmlns="http://www.w3.org/1999/xhtml"
+                        style="font-family: Syne, system-ui, sans-serif; font-size: 34px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; color: #10141c;"
+                      >
+                        {app.title}
+                      </div>
+                    </foreignObject>
+                  </svg>
+                )
+              }
               <span class={styles.tag}>{app.tag}</span>
             </div>
             <div class={styles.appDetails}>

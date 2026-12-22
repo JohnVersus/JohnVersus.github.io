@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import About from '../components/About.astro';
+import Tools from '../components/Tools.astro';
+import Contact from '../components/Contact.astro';
+---
+
+<Base>
+  <main class="page">
+    <section id="about" class="section" aria-labelledby="about-heading">
+      <About />
+    </section>
+    <section id="tools" class="section" aria-labelledby="tools-heading">
+      <Tools />
+    </section>
+    <section id="contact" class="section" aria-labelledby="contact-heading">
+      <Contact />
+    </section>
+  </main>
+</Base>

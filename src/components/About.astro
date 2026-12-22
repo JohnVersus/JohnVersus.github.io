@@ -1,0 +1,72 @@
+---
+import styles from '../styles/about.module.css';
+
+const stack = [
+  { name: 'TypeScript', href: 'https://www.typescriptlang.org/', src: '/codeImages/typescript.svg' },
+  { name: 'Next.js', href: 'https://nextjs.org/', src: '/codeImages/nextjs.svg' },
+  { name: 'React', href: 'https://reactjs.org/', src: '/codeImages/react.svg' },
+  { name: 'Node.js', href: 'https://nodejs.org', src: '/codeImages/nodejs.svg' },
+  { name: 'JavaScript', href: 'https://developer.mozilla.org/en-US/docs/Web/JavaScript', src: '/codeImages/javascript.svg' },
+  { name: 'Python', href: 'https://www.python.org/', src: '/codeImages/python.svg' },
+  { name: 'MongoDB', href: 'https://www.mongodb.com/', src: '/codeImages/mongodb.svg' },
+  { name: 'Firebase', href: 'https://firebase.google.com/', src: '/codeImages/firebase.svg' },
+  { name: 'Express', href: 'https://expressjs.com', src: '/codeImages/express.svg' },
+  { name: 'Git', href: 'https://git-scm.com/', src: '/codeImages/git.svg' },
+];
+---
+
+<div class={styles.container}>
+  <div class={styles.inner}>
+    <div class={styles.copy}>
+      <p class="sectionEyebrow">
+        <span class={styles.statusDot} aria-hidden="true"></span>
+        Available for collaborations
+      </p>
+      <h1 id="about-heading" class={styles.title}>
+        Hi, I'm <span class="gradientText">John</span>
+        <span class={styles.wave} aria-hidden="true">👋</span>
+      </h1>
+      <p class={styles.lead}>
+        A self-taught engineer who turned obsession into craft — building products that feel fast, intentional, and a little bit magical.
+      </p>
+      <div class={styles.ctaRow}>
+        <a class={styles.primaryCta} href="#tools">
+          Explore my work
+          <span aria-hidden="true">→</span>
+        </a>
+        <a class={styles.secondaryCta} href="#contact">Get in touch</a>
+      </div>
+      <dl class={styles.stats}>
+        <div>
+          <dt>Focus</dt>
+          <dd>Full-stack & AI tools</dd>
+        </div>
+        <div>
+          <dt>Style</dt>
+          <dd>Ship polished products</dd>
+        </div>
+        <div>
+          <dt>Stack</dt>
+          <dd>TS · Next · Node</dd>
+        </div>
+      </dl>
+    </div>
+
+    <div class={styles.panel}>
+      <div class={styles.panelHeader}>
+        <h2 class={styles.panelTitle}>Languages & tools</h2>
+        <p class={styles.panelHint}>The ingredients behind the craft</p>
+      </div>
+      <div class={styles.grid}>
+        {
+          stack.map((item) => (
+            <a href={item.href} target="_blank" rel="noreferrer" class={styles.tool} title={item.name}>
+              <img src={item.src} alt="" width="36" height="36" />
+              <span>{item.name}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</div>

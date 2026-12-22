@@ -1,0 +1,98 @@
+---
+import styles from '../styles/tools.module.css';
+
+type App = {
+  title: string;
+  imageUrl: string;
+  githubUrl: string;
+  websiteUrl?: string;
+  description: string;
+  tag: string;
+  featured?: boolean;
+};
+
+const githubSocial = (repo: string) =>
+  `https://webapi.johnversus.dev/api/generateGithubSocial?repo_url=https://github.com/JohnVersus/${repo}`;
+
+const apps: App[] = [
+  {
+    title: 'Animate Code',
+    imageUrl: '/Tools/animate_code.png',
+    githubUrl: 'https://github.com/JohnVersus/animate_code',
+    websiteUrl: 'https://animate-code-pi.vercel.app',
+    description: 'Turn code snippets into smooth animated videos — perfect for demos, docs, and social posts.',
+    tag: 'Creator tool',
+    featured: true,
+  },
+  {
+    title: 'GitHub Social Image Generator',
+    imageUrl: '/Tools/github_social_image_generator.png',
+    githubUrl: 'https://github.com/JohnVersus/github-social-image-generator',
+    websiteUrl: 'https://github-social-image-generator.vercel.app/',
+    description: 'Generate beautiful social preview images for any GitHub repository in seconds.',
+    tag: 'Dev tool',
+  },
+  {
+    title: 'GPT Actions Python Boilerplate',
+    imageUrl: githubSocial('gpt-actions-python-vercel-boilerplate'),
+    githubUrl: 'https://github.com/JohnVersus/gpt-actions-python-vercel-boilerplate',
+    websiteUrl: 'https://gpt-actions-python-vercel-boilerplate.vercel.app',
+    description: 'FastAPI + Vercel boilerplate for custom GPT Actions — ship ChatGPT integrations without the setup grind.',
+    tag: 'AI · Boilerplate',
+  },
+  {
+    title: 'Solana NFT Minter',
+    imageUrl: githubSocial('solana-nft-minter'),
+    githubUrl: 'https://github.com/JohnVersus/solana-nft-minter',
+    description: 'A dApp to mint NFTs on the Solana blockchain — wallet-connected minting flow built with Next.js.',
+    tag: 'Web3 · Solana',
+  },
+  {
+    title: 'Solana NFT Explorer',
+    imageUrl: githubSocial('solana-nft-explorer'),
+    githubUrl: 'https://github.com/JohnVersus/solana-nft-explorer',
+    description: 'Explore NFTs held by any Solana wallet — browse collections and metadata in a clean interface.',
+    tag: 'Web3 · Solana',
+  },
+];
+---
+
+<div class={styles.pageContainer}>
+  <div class={styles.mainContent}>
+    <header class={styles.header}>
+      <p class="sectionEyebrow">Product showcase</p>
+      <h1 id="tools-heading" class="sectionTitle">
+        App <span class="gradientText">billboard</span>
+      </h1>
+      <p class="sectionLead">
+        A curated line-up of tools and experiments — designed to solve real problems and feel delightful to use.
+      </p>
+    </header>
+
+    <div class={styles.appGrid}>
+      {
+        apps.map((app) => (
+          <article class:list={[styles.appCard, app.featured && styles.featured]}>
+            <div class={styles.imageWrap}>
+              <img class={styles.appImage} src={app.imageUrl} alt={app.title} width="640" height="360" loading="lazy" />
+              <span class={styles.tag}>{app.tag}</span>
+            </div>
+            <div class={styles.appDetails}>
+              <h2 class={styles.appTitle}>{app.title}</h2>
+              <p class={styles.appDescription}>{app.description}</p>
+              <div class={styles.links}>
+                <a href={app.githubUrl} target="_blank" rel="noreferrer">
+                  GitHub
+                </a>
+                <a href={app.websiteUrl ?? app.githubUrl} target="_blank" rel="noreferrer" class={styles.primaryLink}>
+                  {app.websiteUrl ? 'Live site' : 'View repo'}
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</div>

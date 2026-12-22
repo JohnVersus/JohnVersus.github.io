@@ -1,0 +1,82 @@
+---
+import styles from '../styles/contact.module.css';
+
+const socials = [
+  {
+    name: 'Twitter / X',
+    handle: '@johnvs_nagendra',
+    href: 'https://x.com/johnvs_nagendra',
+    blurb: 'Thoughts, ships, and updates',
+  },
+  {
+    name: 'GitHub',
+    handle: 'JohnVersus',
+    href: 'https://github.com/JohnVersus',
+    blurb: 'Open source & experiments',
+  },
+  {
+    name: 'Discord',
+    handle: 'JohnVersus#1595',
+    href: 'https://discord.com/users/JohnVersus#1595',
+    blurb: 'Say hello in real time',
+  },
+];
+---
+
+<div class={styles.container}>
+  <div class={styles.main}>
+    <header class={styles.header}>
+      <p class="sectionEyebrow">Let's talk</p>
+      <h1 id="contact-heading" class="sectionTitle">
+        Start a <span class="gradientText">conversation</span>
+      </h1>
+      <p class="sectionLead">
+        Whether it's a product idea, collaboration, or just a hello — I'd love to hear from you.
+      </p>
+    </header>
+
+    <div class={styles.layout}>
+      <div class={styles.socials}>
+        {
+          socials.map((social) => (
+            <a href={social.href} target="_blank" rel="noopener noreferrer" class={styles.socialCard}>
+              <div>
+                <p class={styles.socialName}>{social.name}</p>
+                <p class={styles.socialHandle}>{social.handle}</p>
+                <p class={styles.socialBlurb}>{social.blurb}</p>
+              </div>
+              <span class={styles.arrow} aria-hidden="true">
+                ↗
+              </span>
+            </a>
+          ))
+        }
+      </div>
+
+      <form class={styles.form} id="note-form">
+        <div class={styles.formHeader}>
+          <h2>Send a note</h2>
+          <p>Opens your email client — no spam, no forms warehouse.</p>
+        </div>
+        <label for="message">Message</label>
+        <textarea id="message" name="message" rows="6" required placeholder="Hi John, I have an idea..."></textarea>
+        <button type="submit">
+          Open email draft
+          <span aria-hidden="true">→</span>
+        </button>
+        <p class={styles.hint} id="note-hint" hidden>If nothing opened, email admin@johnversus.dev directly.</p>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#note-form');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const message = String(new FormData(form).get('message') ?? '');
+    const mailto = `mailto:admin@johnversus.dev?subject=${encodeURIComponent('Contacting John')}&body=${encodeURIComponent(`Hi John,\n\n${message}`)}`;
+    window.location.href = mailto;
+    document.getElementById('note-hint')?.removeAttribute('hidden');
+  });
+</script>

@@ -1,0 +1,91 @@
+---
+import '../styles/navbar.css';
+
+const sections = [
+  { id: 'about', label: 'About', icon: '01' },
+  { id: 'tools', label: 'Apps', icon: '02' },
+  { id: 'contact', label: 'Contact', icon: '03' },
+];
+---
+
+<nav class="navbar" aria-label="Section navigation" id="section-nav">
+  {
+    sections.map(({ id, label, icon }) => (
+      <a href={`#${id}`} data-section={id} class="item" title={label}>
+        <span class="icon">{icon}</span>
+        <span class="label">{label}</span>
+      </a>
+    ))
+  }
+</nav>
+
+<script>
+  const sections = ['about', 'tools', 'contact'] as const;
+  type SectionId = (typeof sections)[number];
+
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('#section-nav a[data-section]'));
+
+  function resolveActiveSection(): SectionId {
+    const probe = window.scrollY + window.innerHeight * 0.33;
+    let current: SectionId = 'about';
+
+    for (const id of sections) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      if (probe >= top - 4) current = id;
+    }
+
+    const nearBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 64;
+    if (nearBottom) current = 'contact';
+    return current;
+  }
+
+  let locked: SectionId | null = null;
+  let unlockTimer: ReturnType<typeof setTimeout> | null = null;
+
+  function paint(active: SectionId) {
+    for (const link of links) {
+      const on = link.dataset.section === active;
+      link.classList.toggle('itemActive', on);
+      if (on) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+  }
+
+  function onScroll() {
+    const active = resolveActiveSection();
+    if (locked) {
+      if (active === locked) {
+        locked = null;
+        if (unlockTimer) {
+          clearTimeout(unlockTimer);
+          unlockTimer = null;
+        }
+      }
+      return;
+    }
+    paint(active);
+  }
+
+  for (const link of links) {
+    link.addEventListener('click', (event) => {
+      const id = link.dataset.section as SectionId;
+      event.preventDefault();
+      locked = id;
+      paint(id);
+      if (unlockTimer) clearTimeout(unlockTimer);
+      unlockTimer = setTimeout(() => {
+        locked = null;
+        paint(resolveActiveSection());
+        unlockTimer = null;
+      }, 1200);
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.history.replaceState(null, '', `#${id}`);
+    });
+  }
+
+  paint(resolveActiveSection());
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+</script>

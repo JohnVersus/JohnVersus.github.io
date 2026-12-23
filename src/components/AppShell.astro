@@ -1,0 +1,40 @@
+---
+import { studentTools, toolGroups } from '../data/tools';
+import Icon from './Icon.astro';
+
+const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isCurrent = (href: string) => (href.replace(/\/$/, '') || '/') === here;
+---
+
+<div class="app">
+  <aside class="side">
+    <a class="brand" href="/">John Versus</a>
+    <nav class="rail" aria-label="Tools">
+      {
+        toolGroups.map((group) => (
+          <div class="rail-group">
+            <p class="rail-label">{group.title}</p>
+            {studentTools
+              .filter((tool) => tool.group === group.id)
+              .map((tool) => (
+                <a class="rail-link" href={tool.href} aria-current={isCurrent(tool.href) ? 'page' : undefined}>
+                  <Icon name={tool.icon} />
+                  <span>{tool.name}</span>
+                </a>
+              ))}
+          </div>
+        ))
+      }
+      <div class="rail-group">
+        <p class="rail-label">John</p>
+        <a class="rail-link" href="/about/" aria-current={isCurrent('/about/') ? 'page' : undefined}>
+          <Icon name="about" />
+          <span>About</span>
+        </a>
+      </div>
+    </nav>
+  </aside>
+  <div class="main">
+    <slot />
+  </div>
+</div>

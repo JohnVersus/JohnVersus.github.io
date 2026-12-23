@@ -1,4 +1,5 @@
 import { download, prettySize } from './files';
+import { fileFromClipboard, isImage, watchDrop, watchPaste } from './paste';
 
 export async function fitPhoto(file: File, targetBytes: number) {
   const bitmap = await createImageBitmap(file);
@@ -89,47 +90,71 @@ export function bindPhotoForm(measure?: HTMLElement | null) {
   const fileInput = document.querySelector<HTMLInputElement>('#photo');
   const targetInput = document.querySelector<HTMLInputElement>('#target');
   const status = document.querySelector<HTMLParagraphElement>('#status');
-  const result = document.querySelector<HTMLDivElement>('#result');
   const outSize = document.querySelector('#out-size');
   const outNote = document.querySelector('#out-note');
   const saved = document.querySelector('#saved');
   const meter = document.querySelector<HTMLElement>('#meter-fill');
+  const before = document.querySelector<HTMLImageElement>('#before-preview');
   const preview = document.querySelector<HTMLImageElement>('#out-preview');
+  const beforeCaption = document.querySelector('#before-caption');
+  const afterCaption = document.querySelector('#after-caption');
+  const pair = document.querySelector<HTMLElement>('#pair');
   const save = document.querySelector<HTMLButtonElement>('#save');
-  if (!form || !fileInput || !targetInput || !status || !result || !outSize || !outNote || !saved || !meter || !preview || !save) {
+  const pasteButton = document.querySelector<HTMLButtonElement>('#paste-photo');
+  if (!form || !fileInput || !targetInput || !status || !outSize || !outNote || !saved || !meter || !before || !preview || !pair || !save) {
     return;
   }
 
   let ready: Blob | null = null;
   let previewUrl = '';
+  let originalUrl = '';
   let busy = false;
+  let applying = false;
+
+  const rememberUrl = (current: string, next: string) => {
+    if (current) URL.revokeObjectURL(current);
+    return next;
+  };
+
+  const useFile = (file: File) => {
+    if (applying || busy) return;
+    applying = true;
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    fileInput.files = transfer.files;
+    originalUrl = rememberUrl(originalUrl, URL.createObjectURL(file));
+    before.src = originalUrl;
+    if (beforeCaption) beforeCaption.textContent = `Original · ${prettySize(file.size)}`;
+    pair.hidden = false;
+    applying = false;
+    form.requestSubmit();
+  };
 
   bindSizePresets(form, targetInput, (kb) => {
     if (measure) measure.textContent = `${kb} KB`;
   });
 
   fileInput.addEventListener('change', () => {
-    if (fileInput.files?.[0] && !busy) form.requestSubmit();
+    const file = fileInput.files?.[0];
+    if (file) useFile(file);
   });
 
-  form.addEventListener('dragenter', (event) => {
-    event.preventDefault();
-    form.classList.add('is-over');
+  watchPaste(isImage, useFile);
+  watchDrop(form, (files) => {
+    const file = files.find(isImage);
+    if (file) useFile(file);
   });
-  form.addEventListener('dragover', (event) => {
-    event.preventDefault();
-    form.classList.add('is-over');
-  });
-  form.addEventListener('dragleave', () => form.classList.remove('is-over'));
-  form.addEventListener('drop', (event) => {
-    event.preventDefault();
-    form.classList.remove('is-over');
-    const file = event.dataTransfer?.files?.[0];
-    if (!file) return;
-    const transfer = new DataTransfer();
-    transfer.items.add(file);
-    fileInput.files = transfer.files;
-    fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+  pasteButton?.addEventListener('click', async () => {
+    try {
+      const file = await fileFromClipboard(isImage);
+      if (!file) {
+        status.textContent = 'No picture was on the clipboard. Copy a photo first, then paste.';
+        return;
+      }
+      useFile(file);
+    } catch {
+      status.textContent = 'Pasting was blocked. Use Ctrl+V, or choose the photo instead.';
+    }
   });
 
   form.addEventListener('submit', async (event) => {
@@ -140,29 +165,31 @@ export function bindPhotoForm(measure?: HTMLElement | null) {
     busy = true;
     save.disabled = true;
     status.textContent = 'Making a smaller copy…';
-    result.hidden = true;
+    if (afterCaption) afterCaption.textContent = 'Working…';
     try {
       ready = await fitPhoto(file, target);
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      previewUrl = URL.createObjectURL(ready);
+      previewUrl = rememberUrl(previewUrl, URL.createObjectURL(ready));
       preview.src = previewUrl;
       const view = await createImageBitmap(ready);
       const dims = `${view.width} × ${view.height}`;
       view.close();
       const cut = file.size > 0 ? Math.max(0, Math.round((1 - ready.size / file.size) * 100)) : 0;
+      outSize.hidden = false;
       outSize.textContent = prettySize(ready.size);
       saved.hidden = cut < 1;
       saved.textContent = cut >= 1 ? `Cut down by ${cut}%` : '';
       meter.style.width = `${cut}%`;
       meter.parentElement?.toggleAttribute('hidden', cut < 1);
+      if (afterCaption) afterCaption.textContent = `Smaller · ${prettySize(ready.size)}`;
       outNote.textContent =
         ready.size <= target
-          ? `It fits under ${prettySize(target)}, at ${dims}. The original was ${prettySize(file.size)}.`
-          : `This is as small as it would go, at ${dims}. The original was ${prettySize(file.size)}.`;
-      result.hidden = false;
+          ? `It fits under ${prettySize(target)}, at ${dims}.`
+          : `This is as small as it would go, at ${dims}.`;
+      save.hidden = false;
       status.textContent = 'Ready to download.';
     } catch {
       status.textContent = 'That picture could not be opened. Try saving it as a regular photo first.';
+      if (afterCaption) afterCaption.textContent = 'Could not read it';
     }
     busy = false;
     save.disabled = false;

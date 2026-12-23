@@ -3,24 +3,29 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
-  place="Marks and writing"
-  placeHref="/tools#marks"
-  title="Word counter"
-  description="Paste an essay, a caption, or some notes. The counts update as you type, and nothing is sent away."
+  title="Word counter for essays — John Versus"
+  headline="Word counter"
+  description="Paste an essay, a caption, or some notes. The counts on the side update as you type, and nothing is sent away."
+  path="/tools/word-counter/"
 >
-  <div class="panel">
-    <label class="field">
-      Your writing
-      <textarea id="writing" placeholder="Paste here…"></textarea>
-    </label>
-    <div class="stats">
-      <div class="stat"><span>Words</span><strong id="words">0</strong></div>
-      <div class="stat"><span>Sentences</span><strong id="sentences">0</strong></div>
-      <div class="stat"><span>Characters</span><strong id="chars">0</strong></div>
-      <div class="stat"><span>Without spaces</span><strong id="nospace">0</strong></div>
-      <div class="stat"><span>Reading time</span><strong id="time">0 min</strong></div>
-      <div class="stat"><span>Speaking time</span><strong id="speak">0 min</strong></div>
+  <div class="workspace">
+    <div class="panel">
+      <label class="field">
+        Your writing
+        <textarea id="writing" placeholder="Paste here…"></textarea>
+      </label>
     </div>
+    <aside class="stage">
+      <p class="stage-label">Counts</p>
+      <div class="stats">
+        <div class="stat"><span>Words</span><strong id="words">0</strong></div>
+        <div class="stat"><span>Sentences</span><strong id="sentences">0</strong></div>
+        <div class="stat"><span>Characters</span><strong id="chars">0</strong></div>
+        <div class="stat"><span>Without spaces</span><strong id="nospace">0</strong></div>
+        <div class="stat"><span>Reading time</span><strong id="time">0 min</strong></div>
+        <div class="stat"><span>Speaking time</span><strong id="speak">0 min</strong></div>
+      </div>
+    </aside>
   </div>
 </Tool>
 
@@ -33,10 +38,7 @@ import Tool from '../../layouts/Tool.astro';
   const time = document.querySelector('#time')!;
   const speak = document.querySelector('#speak')!;
 
-  const minutes = (count: number, pace: number) => {
-    if (!count) return '0 min';
-    return `${Math.max(1, Math.round(count / pace))} min`;
-  };
+  const minutes = (count: number, pace: number) => (count ? `${Math.max(1, Math.round(count / pace))} min` : '0 min');
 
   const paint = () => {
     const text = box.value;

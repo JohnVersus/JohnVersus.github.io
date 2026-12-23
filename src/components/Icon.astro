@@ -1,0 +1,88 @@
+---
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+---
+
+<svg class="icon" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {name === 'photo' && (
+    <g>
+      <rect x="4" y="7" width="24" height="18" rx="2"></rect>
+      <circle cx="12" cy="14" r="2"></circle>
+      <path d="M4 22l7-6 5 4 4-3 8 6"></path>
+    </g>
+  )}
+  {name === 'pdf' && (
+    <g>
+      <path d="M8 4h11l7 7v17H8z"></path>
+      <path d="M19 4v7h7"></path>
+      <path d="M12 18h8M12 22h6"></path>
+    </g>
+  )}
+  {name === 'merge' && (
+    <g>
+      <path d="M6 8h12v16H6z"></path>
+      <path d="M14 6h12v16H14"></path>
+    </g>
+  )}
+  {name === 'stack' && (
+    <g>
+      <rect x="6" y="8" width="14" height="12" rx="1"></rect>
+      <path d="M10 8V6h14v12h-2"></path>
+      <circle cx="11" cy="13" r="1.2"></circle>
+      <path d="M6 18l4-3 3 2 3-2 4 3"></path>
+    </g>
+  )}
+  {name === 'gpa' && (
+    <g>
+      <path d="M6 24V8M6 24h20"></path>
+      <path d="M10 18v6M16 13v11M22 9v15"></path>
+    </g>
+  )}
+  {name === 'words' && (
+    <g>
+      <path d="M6 9h20M6 16h16M6 23h12"></path>
+    </g>
+  )}
+  {name === 'cite' && (
+    <g>
+      <path d="M8 12c0-3 2-5 5-5v4c-1 0-2 1-2 2"></path>
+      <path d="M18 12c0-3 2-5 5-5v4c-1 0-2 1-2 2"></path>
+      <path d="M8 14v6c2 2 4 2 5 1M18 14v6c2 2 4 2 5 1"></path>
+    </g>
+  )}
+  {name === 'read' && (
+    <g>
+      <path d="M6 9c4-2 6-2 10 0 4-2 6-2 10 0v14c-4-2-6-2-10 0-4-2-6-2-10 0z"></path>
+      <path d="M16 9v14"></path>
+    </g>
+  )}
+  {name === 'qr' && (
+    <g>
+      <rect x="5" y="5" width="8" height="8"></rect>
+      <rect x="19" y="5" width="8" height="8"></rect>
+      <rect x="5" y="19" width="8" height="8"></rect>
+      <path d="M19 19h3v3h-3zM24 24h3v3h-3zM19 26h3"></path>
+    </g>
+  )}
+  {name === 'cards' && (
+    <g>
+      <rect x="8" y="7" width="16" height="18" rx="2"></rect>
+      <path d="M6 11h2M6 16h2M6 21h2"></path>
+    </g>
+  )}
+  {name === 'timer' && (
+    <g>
+      <circle cx="16" cy="17" r="9"></circle>
+      <path d="M16 17V12M13 5h6"></path>
+    </g>
+  )}
+  {name === 'about' && (
+    <g>
+      <circle cx="16" cy="11" r="4"></circle>
+      <path d="M7 26c1.5-4 4.5-6 9-6s7.5 2 9 6"></path>
+    </g>
+  )}
+</svg>

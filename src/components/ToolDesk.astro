@@ -1,26 +1,11 @@
 ---
 import { studentTools, toolGroups } from '../data/tools';
-
-interface Props {
-  jumps?: boolean;
-}
-
-const { jumps = true } = Astro.props;
+import Icon from './Icon.astro';
 ---
 
 {
-  jumps && (
-    <nav class="jumps" aria-label="Groups">
-      {toolGroups.map((group) => (
-        <a href={`#${group.id}`}>{group.title}</a>
-      ))}
-    </nav>
-  )
-}
-
-{
   toolGroups.map((group) => (
-    <section class="block" id={group.id}>
+    <section class="group-block" id={group.id}>
       <h2>{group.title}</h2>
       <p class="quiet">{group.line}</p>
       <ul class="desk-list">
@@ -29,8 +14,11 @@ const { jumps = true } = Astro.props;
           .map((tool) => (
             <li>
               <a href={tool.href}>
-                <span class="job-name">{tool.name}</span>
-                <span class="job-line">{tool.line}</span>
+                <Icon name={tool.icon} />
+                <span>
+                  <span class="job-name">{tool.name}</span>
+                  <span class="job-line">{tool.line}</span>
+                </span>
               </a>
             </li>
           ))}

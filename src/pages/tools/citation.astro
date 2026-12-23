@@ -3,59 +3,62 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
-  place="Marks and writing"
-  placeHref="/tools#marks"
-  title="Make a citation"
-  description="Fill in a book or a webpage. The APA line and the MLA line appear while you type."
+  title="APA and MLA citation maker — John Versus"
+  headline="Make a citation"
+  description="Fill in a book or a webpage. The APA line and the MLA line appear on the side while you type, ready to copy."
+  path="/tools/citation/"
 >
-  <form class="panel" id="cite-form">
-    <div class="row">
-      <label class="field">
-        Kind
-        <select id="kind">
-          <option value="web">Webpage</option>
-          <option value="book">Book</option>
-        </select>
-      </label>
-      <label class="field">
-        Year
-        <input id="year" type="text" inputmode="numeric" placeholder="2024" />
-      </label>
-    </div>
-    <div class="stack">
-      <label class="field">
-        Author
-        <input id="author" type="text" placeholder="Ada Lovelace" />
-      </label>
-      <label class="field">
-        Title
-        <input id="title" type="text" required placeholder="The name of the work" />
-      </label>
-      <label class="field">
-        Website or publisher
-        <input id="source" type="text" placeholder="The site or the publisher" />
-      </label>
-      <label class="field">
-        Link, if there is one
-        <input id="link" type="url" placeholder="https://" />
-      </label>
-    </div>
-    <div class="result" id="cite-out" hidden>
+  <div class="workspace stage-first">
+    <form class="panel" id="cite-form">
+      <div class="row">
+        <label class="field">
+          Kind
+          <select id="kind">
+            <option value="web">Webpage</option>
+            <option value="book">Book</option>
+          </select>
+        </label>
+        <label class="field">
+          Year
+          <input id="year" type="text" inputmode="numeric" placeholder="2024" />
+        </label>
+      </div>
+      <div class="stack">
+        <label class="field">
+          Author
+          <input id="author" type="text" placeholder="Ada Lovelace" />
+        </label>
+        <label class="field">
+          Title
+          <input id="title" type="text" placeholder="The name of the work" />
+        </label>
+        <label class="field">
+          Website or publisher
+          <input id="source" type="text" placeholder="The site or the publisher" />
+        </label>
+        <label class="field">
+          Link, if there is one
+          <input id="link" type="url" placeholder="https://" />
+        </label>
+      </div>
+    </form>
+    <aside class="stage">
+      <p class="stage-label">Ready to paste into the essay</p>
       <p class="note">APA</p>
-      <p class="cite-line" id="apa"></p>
-      <button type="button" class="ghost" id="copy-apa">Copy APA</button>
+      <p class="cite-line" id="apa">Add a title and the line appears here.</p>
+      <button type="button" class="ghost" id="copy-apa" disabled>Copy APA</button>
       <p class="note">MLA</p>
-      <p class="cite-line" id="mla"></p>
-      <button type="button" class="ghost" id="copy-mla">Copy MLA</button>
-    </div>
-  </form>
+      <p class="cite-line" id="mla">The MLA line appears beside it.</p>
+      <button type="button" class="ghost" id="copy-mla" disabled>Copy MLA</button>
+    </aside>
+  </div>
 </Tool>
 
 <script>
   const value = (id: string) => document.querySelector<HTMLInputElement | HTMLSelectElement>(id)!.value.trim();
 
   const apaName = (author: string) => {
-    const parts = author.split(/\s+/);
+    const parts = author.split(/\s+/).filter(Boolean);
     if (parts.length < 2) return author;
     const last = parts.pop();
     const initials = parts.map((part) => `${part[0].toUpperCase()}.`).join(' ');
@@ -64,9 +67,15 @@ import Tool from '../../layouts/Tool.astro';
 
   const write = () => {
     const title = value('#title');
-    const out = document.querySelector<HTMLDivElement>('#cite-out')!;
+    const apa = document.querySelector('#apa')!;
+    const mla = document.querySelector('#mla')!;
+    const copyApa = document.querySelector<HTMLButtonElement>('#copy-apa')!;
+    const copyMla = document.querySelector<HTMLButtonElement>('#copy-mla')!;
     if (!title) {
-      out.hidden = true;
+      apa.textContent = 'Add a title and the line appears here.';
+      mla.textContent = 'The MLA line appears beside it.';
+      copyApa.disabled = true;
+      copyMla.disabled = true;
       return;
     }
     const kind = value('#kind');
@@ -75,30 +84,32 @@ import Tool from '../../layouts/Tool.astro';
     const source = value('#source');
     const link = value('#link');
     const apaAuthor = apaName(author);
-    const apa =
+    const apaLine =
       kind === 'book'
         ? `${apaAuthor} (${year}). ${title}. ${source || 'Publisher'}.`
         : `${apaAuthor} (${year}). ${title}. ${source || 'Website'}. ${link}`.trim();
-    const mla =
+    const mlaLine =
       kind === 'book'
         ? `${author}. ${title}. ${source || 'Publisher'}, ${year}.`
         : `${author}. "${title}." ${source || 'Website'}, ${year}${link ? `, ${link}` : ''}.`;
-    document.querySelector('#apa')!.textContent = apa.replace(/\s+/g, ' ').trim();
-    document.querySelector('#mla')!.textContent = mla.replace(/\s+/g, ' ').trim();
-    out.hidden = false;
+    apa.textContent = apaLine.replace(/\s+/g, ' ').trim();
+    mla.textContent = mlaLine.replace(/\s+/g, ' ').trim();
+    copyApa.disabled = false;
+    copyMla.disabled = false;
   };
 
   document.querySelector('#cite-form')!.addEventListener('input', write);
-  document.querySelector('#cite-form')!.addEventListener('submit', (event) => {
-    event.preventDefault();
-    write();
-  });
 
   const copy = (id: string, buttonId: string, label: string) => {
     document.querySelector(buttonId)!.addEventListener('click', async () => {
-      const button = document.querySelector(buttonId)!;
-      await navigator.clipboard.writeText(document.querySelector(id)!.textContent || '');
-      button.textContent = 'Copied';
+      const button = document.querySelector<HTMLButtonElement>(buttonId)!;
+      if (button.disabled) return;
+      try {
+        await navigator.clipboard.writeText(document.querySelector(id)!.textContent || '');
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Could not copy';
+      }
       window.setTimeout(() => {
         button.textContent = label;
       }, 1200);

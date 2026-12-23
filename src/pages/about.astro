@@ -1,0 +1,105 @@
+---
+import Frame from '../layouts/Frame.astro';
+
+const apps = [
+  {
+    title: 'Animate Code',
+    imageUrl: '/Tools/animate_code.png',
+    githubUrl: 'https://github.com/JohnVersus/animate_code',
+    websiteUrl: 'https://animate-code-pi.vercel.app',
+    description: 'Turn a snippet of code into a short video.',
+  },
+  {
+    title: 'GitHub Social Image Generator',
+    imageUrl: '/Tools/github_social_image_generator.png',
+    githubUrl: 'https://github.com/JohnVersus/github-social-image-generator',
+    websiteUrl: 'https://github-social-image-generator.vercel.app/',
+    description: 'A preview picture for a GitHub repository.',
+  },
+  {
+    title: 'GPT Actions Python Boilerplate',
+    githubUrl: 'https://github.com/JohnVersus/gpt-actions-python-vercel-boilerplate',
+    websiteUrl: 'https://gpt-actions-python-vercel-boilerplate.vercel.app',
+    description: 'A starting point for a custom ChatGPT action.',
+  },
+  {
+    title: 'Solana NFT Minter',
+    githubUrl: 'https://github.com/JohnVersus/solana-nft-minter',
+    description: 'Mint an NFT on Solana.',
+  },
+  {
+    title: 'Solana NFT Explorer',
+    githubUrl: 'https://github.com/JohnVersus/solana-nft-explorer',
+    description: 'See the NFTs in a Solana wallet.',
+  },
+];
+---
+
+<Frame
+  title="About John Versus"
+  description="John Versus builds small tools for college students, and a few older experiments. Write to him at admin@johnversus.dev."
+  path="/about/"
+>
+  <h1>About John</h1>
+  <p class="quiet">
+    The tools on this site are for students who need a form finished, a GPA checked, or a quiet half hour. Older projects live here.
+  </p>
+  <section class="group-block">
+    <h2>Other things John has built</h2>
+    <ul class="work">
+      {
+        apps.map((app) => (
+          <li>
+            {app.imageUrl ? (
+              <img src={app.imageUrl} alt={app.title} width="160" height="110" />
+            ) : (
+              <div class="work-fallback" aria-hidden="true">
+                {app.title.slice(0, 1)}
+              </div>
+            )}
+            <div>
+              <h3>{app.title}</h3>
+              <p>{app.description}</p>
+              <div class="work-links">
+                <a href={app.githubUrl} target="_blank" rel="noreferrer">GitHub</a>
+                <a href={app.websiteUrl ?? app.githubUrl} target="_blank" rel="noreferrer">
+                  {app.websiteUrl ? 'Open' : 'Repository'}
+                </a>
+              </div>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+  <section class="group-block" id="contact">
+    <h2>Write to John</h2>
+    <ul class="reach">
+      <li><a href="https://x.com/johnvs_nagendra" target="_blank" rel="noreferrer">X <span>@johnvs_nagendra</span></a></li>
+      <li><a href="https://github.com/JohnVersus" target="_blank" rel="noreferrer">GitHub <span>JohnVersus</span></a></li>
+      <li><a href="https://discord.com/users/JohnVersus#1595" target="_blank" rel="noreferrer">Discord <span>JohnVersus#1595</span></a></li>
+    </ul>
+    <form class="note-form" id="note-form">
+      <h2>Send a note</h2>
+      <p class="quiet">This opens an email. Nothing is stored here.</p>
+      <label class="field">
+        Message
+        <textarea id="message" name="message" rows="6" required placeholder="Hi John, I have an idea..."></textarea>
+      </label>
+      <div class="row stack-top">
+        <button type="submit">Open email</button>
+      </div>
+      <p class="status" id="note-hint" hidden>If nothing opened, email admin@johnversus.dev.</p>
+    </form>
+  </section>
+</Frame>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#note-form');
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const message = String(new FormData(form).get('message') ?? '');
+    window.location.href = `mailto:admin@johnversus.dev?subject=${encodeURIComponent('Contacting John')}&body=${encodeURIComponent(`Hi John,\n\n${message}`)}`;
+    document.getElementById('note-hint')?.removeAttribute('hidden');
+  });
+</script>

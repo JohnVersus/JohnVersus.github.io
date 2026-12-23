@@ -3,34 +3,52 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
-  place="For the form"
-  placeHref="/tools#form"
-  title="Join PDFs"
-  description="Drop a few PDFs, drag them into the order you want, and join them into one file. A locked PDF needs its password first."
+  title="Join PDFs in the order you want — John Versus"
+  headline="Join PDFs"
+  description="Paste or drop a few PDFs, drag them into order, and join them into one file. The first page of the result shows on the side. A locked PDF needs its password first."
+  path="/tools/merge-pdf/"
 >
-  <form class="panel" id="merge-form">
-    <label class="filebtn">
-      Add PDFs
-      <input id="pdfs" type="file" accept="application/pdf,.pdf" multiple />
-    </label>
-    <div class="list" id="pdf-list"></div>
-    <button type="submit" id="merge" disabled>Join into one PDF</button>
-    <p class="status" id="merge-status" aria-live="polite">Drop PDFs on this box. Two files are enough to join.</p>
-  </form>
+  <div class="workspace">
+    <form class="panel" id="merge-form">
+      <div class="row">
+        <label class="filebtn">
+          Add PDFs
+          <input id="pdfs" type="file" accept="application/pdf,.pdf" multiple />
+        </label>
+        <button type="button" class="ghost" id="paste-pdfs">Paste</button>
+      </div>
+      <div class="list" id="pdf-list"></div>
+      <div class="row stack-top">
+        <button type="submit" id="merge" disabled>Join into one PDF</button>
+      </div>
+      <p class="status" id="merge-status" aria-live="polite">Drop PDFs on this box. Two files are enough to join.</p>
+    </form>
+    <aside class="stage">
+      <p class="stage-label">First page</p>
+      <canvas class="page" id="merge-preview" hidden></canvas>
+      <p class="note" id="merge-note">After you join them, the first page appears here.</p>
+      <button type="button" id="merge-save" hidden>Download PDF</button>
+    </aside>
+  </div>
 </Tool>
 
 <script>
   import { PDFDocument } from 'pdf-lib';
   import { download, prettySize } from '../../scripts/files';
-  import { acceptDrop } from '../../scripts/drop';
+  import { fileFromClipboard, isPdf, watchDrop, watchPaste } from '../../scripts/paste';
+  import { drawPdfPreview } from '../../scripts/pdf-shrink';
 
   const form = document.querySelector<HTMLFormElement>('#merge-form')!;
   const input = document.querySelector<HTMLInputElement>('#pdfs')!;
   const list = document.querySelector<HTMLDivElement>('#pdf-list')!;
   const button = document.querySelector<HTMLButtonElement>('#merge')!;
   const status = document.querySelector('#merge-status')!;
+  const canvas = document.querySelector<HTMLCanvasElement>('#merge-preview')!;
+  const note = document.querySelector('#merge-note')!;
+  const save = document.querySelector<HTMLButtonElement>('#merge-save')!;
   let files: File[] = [];
   let dragIndex = -1;
+  let ready: Uint8Array | null = null;
 
   const paint = () => {
     list.replaceChildren();
@@ -40,33 +58,29 @@ import Tool from '../../layouts/Tool.astro';
       const name = document.createElement('span');
       name.textContent = `${file.name} (${prettySize(file.size)})`;
       const controls = document.createElement('span');
-      const up = document.createElement('button');
-      up.type = 'button';
-      up.className = 'ghost';
-      up.textContent = 'Up';
-      up.disabled = index === 0;
-      up.addEventListener('click', () => {
-        [files[index - 1], files[index]] = [files[index], files[index - 1]];
-        paint();
-      });
-      const down = document.createElement('button');
-      down.type = 'button';
-      down.className = 'ghost';
-      down.textContent = 'Down';
-      down.disabled = index === files.length - 1;
-      down.addEventListener('click', () => {
-        [files[index + 1], files[index]] = [files[index], files[index + 1]];
-        paint();
-      });
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'ghost';
-      remove.textContent = 'Remove';
-      remove.addEventListener('click', () => {
-        files.splice(index, 1);
-        paint();
-      });
-      controls.append(up, down, remove);
+      const make = (label: string, disabled: boolean, action: () => void) => {
+        const control = document.createElement('button');
+        control.type = 'button';
+        control.className = 'ghost';
+        control.textContent = label;
+        control.disabled = disabled;
+        control.addEventListener('click', action);
+        return control;
+      };
+      controls.append(
+        make('Up', index === 0, () => {
+          [files[index - 1], files[index]] = [files[index], files[index - 1]];
+          paint();
+        }),
+        make('Down', index === files.length - 1, () => {
+          [files[index + 1], files[index]] = [files[index], files[index + 1]];
+          paint();
+        }),
+        make('Remove', false, () => {
+          files.splice(index, 1);
+          paint();
+        }),
+      );
       row.append(name, controls);
       row.addEventListener('dragstart', () => {
         dragIndex = index;
@@ -88,7 +102,7 @@ import Tool from '../../layouts/Tool.astro';
   };
 
   const add = (incoming: File[]) => {
-    const pdfs = incoming.filter((file) => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'));
+    const pdfs = incoming.filter(isPdf);
     if (!pdfs.length) {
       status.textContent = 'Those were not PDFs.';
       return;
@@ -101,7 +115,20 @@ import Tool from '../../layouts/Tool.astro';
     add(Array.from(input.files || []));
     input.value = '';
   });
-  acceptDrop(form, add);
+  watchPaste(isPdf, (file) => add([file]));
+  watchDrop(form, add);
+  document.querySelector('#paste-pdfs')!.addEventListener('click', async () => {
+    try {
+      const file = await fileFromClipboard(isPdf);
+      if (!file) {
+        status.textContent = 'No PDF was on the clipboard.';
+        return;
+      }
+      add([file]);
+    } catch {
+      status.textContent = 'Pasting was blocked. Use Ctrl+V, or choose the files instead.';
+    }
+  });
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -114,11 +141,19 @@ import Tool from '../../layouts/Tool.astro';
         const pages = await out.copyPages(source, source.getPageIndices());
         pages.forEach((page) => out.addPage(page));
       }
-      download(await out.save(), 'joined.pdf', 'application/pdf');
-      status.textContent = 'Your joined PDF is downloading.';
+      ready = await out.save();
+      canvas.hidden = false;
+      const pages = await drawPdfPreview(ready, canvas);
+      note.textContent = `Joined. ${pages} ${pages === 1 ? 'page' : 'pages'} in all. This is page one.`;
+      save.hidden = false;
+      status.textContent = 'Ready to download.';
     } catch {
       status.textContent = 'One of those PDFs could not be opened. A locked file needs its password first.';
     }
     button.disabled = files.length < 2;
+  });
+
+  save.addEventListener('click', () => {
+    if (ready) download(ready, 'joined.pdf', 'application/pdf');
   });
 </script>

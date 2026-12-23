@@ -3,34 +3,44 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
-  place="For the form"
-  placeHref="/tools#form"
-  title="Photos into a PDF"
-  description="Drop a few pictures. Put them in the order you want, then make one PDF, one picture to a page."
+  title="Turn photos into a PDF — John Versus"
+  headline="Photos into a PDF"
+  description="Paste or drop pictures. Put them in the order you want, then make one PDF with one picture to a page. The line-up shows on the side."
+  path="/tools/photos-to-pdf/"
 >
-  <form class="panel" id="pics-form">
-    <label class="filebtn">
-      Add photos
-      <input id="pics" type="file" accept="image/*" multiple />
-    </label>
-    <div class="list" id="pic-list"></div>
-    <p class="status" id="pic-status" aria-live="polite">Drop photos on this box. The first one becomes page one.</p>
-    <div class="row stack-top">
-      <button type="submit" id="make-pdf" disabled>Make the PDF</button>
-    </div>
-  </form>
+  <div class="workspace">
+    <form class="panel" id="pics-form">
+      <div class="row">
+        <label class="filebtn">
+          Add photos
+          <input id="pics" type="file" accept="image/*" multiple />
+        </label>
+        <button type="button" class="ghost" id="paste-pics">Paste</button>
+      </div>
+      <div class="row stack-top">
+        <button type="submit" id="make-pdf" disabled>Make the PDF</button>
+      </div>
+      <p class="status" id="pic-status" aria-live="polite">Drop photos on this box. The first one becomes page one.</p>
+    </form>
+    <aside class="stage">
+      <p class="stage-label">Page order</p>
+      <div class="list" id="pic-list"></div>
+      <p class="note" id="pic-note">Pictures you add will line up here.</p>
+    </aside>
+  </div>
 </Tool>
 
 <script>
   import { PDFDocument } from 'pdf-lib';
   import { download } from '../../scripts/files';
-  import { acceptDrop } from '../../scripts/drop';
+  import { fileFromClipboard, isImage, watchDrop, watchPaste } from '../../scripts/paste';
 
   type Shot = { file: File; url: string };
   const form = document.querySelector<HTMLFormElement>('#pics-form')!;
   const input = document.querySelector<HTMLInputElement>('#pics')!;
   const list = document.querySelector<HTMLDivElement>('#pic-list')!;
   const status = document.querySelector('#pic-status')!;
+  const note = document.querySelector('#pic-note')!;
   const button = document.querySelector<HTMLButtonElement>('#make-pdf')!;
   let shots: Shot[] = [];
   let dragIndex = -1;
@@ -50,34 +60,30 @@ import Tool from '../../layouts/Tool.astro';
       name.textContent = shot.file.name;
       who.append(img, name);
       const controls = document.createElement('span');
-      const up = document.createElement('button');
-      up.type = 'button';
-      up.className = 'ghost';
-      up.textContent = 'Up';
-      up.disabled = index === 0;
-      up.addEventListener('click', () => {
-        [shots[index - 1], shots[index]] = [shots[index], shots[index - 1]];
-        paint();
-      });
-      const down = document.createElement('button');
-      down.type = 'button';
-      down.className = 'ghost';
-      down.textContent = 'Down';
-      down.disabled = index === shots.length - 1;
-      down.addEventListener('click', () => {
-        [shots[index + 1], shots[index]] = [shots[index], shots[index + 1]];
-        paint();
-      });
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'ghost';
-      remove.textContent = 'Remove';
-      remove.addEventListener('click', () => {
-        URL.revokeObjectURL(shot.url);
-        shots.splice(index, 1);
-        paint();
-      });
-      controls.append(up, down, remove);
+      const make = (label: string, disabled: boolean, action: () => void) => {
+        const control = document.createElement('button');
+        control.type = 'button';
+        control.className = 'ghost';
+        control.textContent = label;
+        control.disabled = disabled;
+        control.addEventListener('click', action);
+        return control;
+      };
+      controls.append(
+        make('Up', index === 0, () => {
+          [shots[index - 1], shots[index]] = [shots[index], shots[index - 1]];
+          paint();
+        }),
+        make('Down', index === shots.length - 1, () => {
+          [shots[index + 1], shots[index]] = [shots[index], shots[index + 1]];
+          paint();
+        }),
+        make('Remove', false, () => {
+          URL.revokeObjectURL(shot.url);
+          shots.splice(index, 1);
+          paint();
+        }),
+      );
       row.append(who, controls);
       row.addEventListener('dragstart', () => {
         dragIndex = index;
@@ -95,11 +101,14 @@ import Tool from '../../layouts/Tool.astro';
       list.append(row);
     });
     button.disabled = shots.length === 0;
-    if (shots.length) status.textContent = `${shots.length} ${shots.length === 1 ? 'photo' : 'photos'}. Drag a row, or use Up and Down.`;
+    note.textContent = shots.length
+      ? `${shots.length} ${shots.length === 1 ? 'page' : 'pages'}, in this order.`
+      : 'Pictures you add will line up here.';
+    if (shots.length) status.textContent = 'Drag a row, or use Up and Down.';
   };
 
   const add = (files: File[]) => {
-    const images = files.filter((file) => file.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp)$/i.test(file.name));
+    const images = files.filter(isImage);
     if (!images.length) {
       status.textContent = 'Those files were not photos.';
       return;
@@ -112,7 +121,20 @@ import Tool from '../../layouts/Tool.astro';
     add(Array.from(input.files || []));
     input.value = '';
   });
-  acceptDrop(form, add);
+  watchPaste(isImage, (file) => add([file]));
+  watchDrop(form, add);
+  document.querySelector('#paste-pics')!.addEventListener('click', async () => {
+    try {
+      const file = await fileFromClipboard(isImage);
+      if (!file) {
+        status.textContent = 'No picture was on the clipboard.';
+        return;
+      }
+      add([file]);
+    } catch {
+      status.textContent = 'Pasting was blocked. Use Ctrl+V, or choose the photos instead.';
+    }
+  });
 
   async function asJpeg(file: File) {
     const bitmap = await createImageBitmap(file);

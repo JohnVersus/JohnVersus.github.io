@@ -3,27 +3,31 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
-  place="Marks and writing"
-  placeHref="/tools#marks"
-  title="GPA calculator"
-  description="Add each course, its credits, and the letter you earned. The page uses the usual grade points for that college. Colleges do change their letters sometimes, so treat this as a guide."
+  title="GPA calculator for VIT, SRM, Anna University, and Manipal — John Versus"
+  headline="GPA calculator"
+  description="Add each course, its credits, and the letter you earned. The GPA on the side updates as you go. Colleges change their letters sometimes, so treat this as a guide."
+  path="/tools/gpa/"
 >
-  <form class="panel" id="gpa-form">
-    <label class="field">
-      College
-      <select id="college"></select>
-    </label>
-    <p class="note" id="college-note"></p>
-    <div class="courses" id="courses"></div>
-    <div class="row">
-      <button type="button" class="ghost" id="add-course">Add a course</button>
-      <button type="submit">Work out the GPA</button>
-    </div>
-    <div class="result" id="gpa-out" hidden>
-      <p class="big" id="gpa-number"></p>
-      <p class="note" id="gpa-extra"></p>
-    </div>
-  </form>
+  <div class="workspace stage-first">
+    <form class="panel" id="gpa-form">
+      <label class="field">
+        College
+        <select id="college"></select>
+      </label>
+      <p class="note" id="college-note"></p>
+      <div class="courses" id="courses"></div>
+      <div class="row stack-top">
+        <button type="button" class="ghost" id="add-course">Add a course</button>
+      </div>
+    </form>
+    <aside class="stage">
+      <p class="stage-label">Your GPA</p>
+      <div id="gpa-out">
+        <p class="big" id="gpa-number">—</p>
+        <p class="note" id="gpa-extra">Add the credits for a course and the number appears here.</p>
+      </div>
+    </aside>
+  </div>
 </Tool>
 
 <script>

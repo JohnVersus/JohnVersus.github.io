@@ -1,27 +1,44 @@
 ---
 import Tool from '../../layouts/Tool.astro';
+import { decks } from '../../data/decks';
 ---
 
 <Tool
-  place="Study"
-  placeHref="/tools#study"
-  title="Flashcards"
-  description="Write a prompt and an answer. Flip the card, then mark whether you know it. The cards stay on this device."
+  title="Flashcards for exam revision — John Versus"
+  headline="Flashcards"
+  description="Start with a ready deck, or write your own. Tap the card to turn it over. Your cards and what you already know stay in this browser."
+  path="/tools/flashcards/"
 >
-  <form class="panel" id="card-form">
-    <label class="field">
-      Prompt
-      <input id="front" type="text" required placeholder="What is a credit?" />
-    </label>
-    <label class="field stack-top">
-      Answer
-      <input id="back" type="text" required placeholder="The weight of a course" />
-    </label>
-    <div class="row stack-top">
-      <button type="submit">Add card</button>
+  <div class="workspace stage-first">
+    <div class="panel">
+      <label class="field">
+        Deck
+        <select id="deck">
+          {decks.map((deck) => <option value={deck.id}>{deck.name}</option>)}
+          <option value="mine">My cards</option>
+        </select>
+      </label>
+      <p class="note" id="deck-line"></p>
+      <form id="card-form" hidden>
+        <div class="stack">
+          <label class="field">
+            Question
+            <input id="front" type="text" placeholder="What does evaluate ask you to do?" />
+          </label>
+          <label class="field">
+            Answer
+            <input id="back" type="text" placeholder="Judge it, and give reasons." />
+          </label>
+        </div>
+        <div class="row stack-top">
+          <button type="submit">Add card</button>
+        </div>
+      </form>
+      <p class="status" id="count"></p>
     </div>
-    <div class="result">
-      <button type="button" class="flip" id="flip">Add a card to begin</button>
+    <aside class="stage">
+      <p class="stage-label" id="side-label">Question</p>
+      <button type="button" class="cardface" id="flip">Loading a deck…</button>
       <div class="row stack-top">
         <button type="button" id="know">I know this</button>
         <button type="button" class="ghost" id="again">Still learning</button>
@@ -29,43 +46,93 @@ import Tool from '../../layouts/Tool.astro';
       <div class="row stack-top">
         <button type="button" class="ghost" id="prev">Previous</button>
         <button type="button" class="ghost" id="next">Next</button>
-        <button type="button" class="ghost" id="remove">Remove this card</button>
+        <button type="button" class="ghost" id="remove" hidden>Remove this card</button>
       </div>
-      <p class="status" id="count"></p>
-    </div>
-  </form>
+    </aside>
+  </div>
 </Tool>
 
 <script>
+  import { decks } from '../../data/decks';
+
   type Card = { front: string; back: string; known?: boolean };
-  const key = 'johnversus-flashcards';
-  const read = (): Card[] => {
+  const ownKey = 'johnversus-flashcards';
+  const deckSelect = document.querySelector<HTMLSelectElement>('#deck')!;
+  const line = document.querySelector('#deck-line')!;
+  const form = document.querySelector<HTMLFormElement>('#card-form')!;
+  const flip = document.querySelector<HTMLButtonElement>('#flip')!;
+  const count = document.querySelector('#count')!;
+  const side = document.querySelector('#side-label')!;
+  const remove = document.querySelector<HTMLButtonElement>('#remove')!;
+
+  const readOwn = (): Card[] => {
     try {
-      const saved = JSON.parse(localStorage.getItem(key) || '[]');
+      const saved = JSON.parse(localStorage.getItem(ownKey) || '[]');
       return Array.isArray(saved) ? saved : [];
     } catch {
       return [];
     }
   };
-  let cards = read();
+
+  const readKnown = (id: string) => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(`johnversus-known-${id}`) || '[]');
+      return new Set<string>(Array.isArray(saved) ? saved : []);
+    } catch {
+      return new Set<string>();
+    }
+  };
+
+  let own = readOwn();
+  let known = readKnown('mixups');
+  let cards: Card[] = [];
   let index = 0;
   let showingBack = false;
-  const flip = document.querySelector<HTMLButtonElement>('#flip')!;
-  const count = document.querySelector('#count')!;
+
+  const currentDeck = () => decks.find((deck) => deck.id === deckSelect.value);
+
+  const load = () => {
+    const deck = currentDeck();
+    form.hidden = Boolean(deck);
+    remove.hidden = Boolean(deck);
+    if (deck) {
+      known = readKnown(deck.id);
+      cards = deck.cards.map((card) => ({ ...card, known: known.has(card.front) }));
+      line.textContent = deck.line;
+    } else {
+      cards = own;
+      line.textContent = 'These stay on this device. Write a question and an answer.';
+    }
+    index = 0;
+    showingBack = false;
+    paint();
+  };
+
+  const saveOwn = () => {
+    localStorage.setItem(ownKey, JSON.stringify(own.map(({ front, back, known: got }) => ({ front, back, known: Boolean(got) }))));
+  };
+
+  const saveKnown = () => {
+    const deck = currentDeck();
+    if (!deck) return;
+    const fronts = cards.filter((card) => card.known).map((card) => card.front);
+    localStorage.setItem(`johnversus-known-${deck.id}`, JSON.stringify(fronts));
+  };
 
   const paint = () => {
-    localStorage.setItem(key, JSON.stringify(cards));
     if (!cards.length) {
-      flip.textContent = 'Add a card to begin';
+      flip.textContent = 'Add a card to begin.';
+      side.textContent = 'Your deck';
       count.textContent = 'No cards yet.';
       return;
     }
     index = Math.min(index, cards.length - 1);
-    const card = cards[index] || cards[0];
+    const card = cards[index];
     flip.textContent = showingBack ? card.back : card.front;
-    const known = cards.filter((item) => item.known).length;
-    const side = showingBack ? 'This is the answer.' : 'This is the question.';
-    count.textContent = `${side} Card ${index + 1} of ${cards.length}. You know ${known}.`;
+    side.textContent = showingBack ? 'Answer' : 'Question';
+    const got = cards.filter((item) => item.known).length;
+    const which = showingBack ? 'This is the answer.' : 'This is the question.';
+    count.textContent = `${which} Card ${index + 1} of ${cards.length}. You know ${got}.`;
   };
 
   const advance = () => {
@@ -75,15 +142,19 @@ import Tool from '../../layouts/Tool.astro';
     paint();
   };
 
-  document.querySelector('#card-form')!.addEventListener('submit', (event) => {
+  deckSelect.addEventListener('change', load);
+
+  form.addEventListener('submit', (event) => {
     event.preventDefault();
     const front = document.querySelector<HTMLInputElement>('#front')!.value.trim();
     const back = document.querySelector<HTMLInputElement>('#back')!.value.trim();
     if (!front || !back) return;
-    cards.push({ front, back });
+    own.push({ front, back });
+    cards = own;
+    saveOwn();
     index = cards.length - 1;
     showingBack = false;
-    (event.target as HTMLFormElement).reset();
+    form.reset();
     paint();
   });
 
@@ -110,22 +181,41 @@ import Tool from '../../layouts/Tool.astro';
   document.querySelector('#know')!.addEventListener('click', () => {
     if (!cards.length) return;
     cards[index].known = true;
+    if (currentDeck()) saveKnown();
+    else saveOwn();
     advance();
   });
 
   document.querySelector('#again')!.addEventListener('click', () => {
     if (!cards.length) return;
     cards[index].known = false;
+    if (currentDeck()) saveKnown();
+    else saveOwn();
     advance();
   });
 
-  document.querySelector('#remove')!.addEventListener('click', () => {
-    if (!cards.length) return;
-    cards.splice(index, 1);
+  remove.addEventListener('click', () => {
+    if (currentDeck() || !cards.length) return;
+    own.splice(index, 1);
+    cards = own;
+    saveOwn();
     index = Math.max(0, index - 1);
     showingBack = false;
     paint();
   });
 
-  paint();
+  document.addEventListener('keydown', (event) => {
+    const target = event.target as HTMLElement | null;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+    if (event.code === 'Space') {
+      event.preventDefault();
+      flip.click();
+    } else if (event.code === 'ArrowRight') {
+      document.querySelector<HTMLButtonElement>('#next')!.click();
+    } else if (event.code === 'ArrowLeft') {
+      document.querySelector<HTMLButtonElement>('#prev')!.click();
+    }
+  });
+
+  load();
 </script>

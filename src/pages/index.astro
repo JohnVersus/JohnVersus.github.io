@@ -1,160 +1,34 @@
 ---
-import Base from '../layouts/Base.astro';
-import JumpNav from '../components/JumpNav.astro';
-import ToolDesk from '../components/ToolDesk.astro';
+import Frame from '../layouts/Frame.astro';
+import PhotoBench from '../components/PhotoBench.astro';
 import '../styles/home.css';
+import { studentTools } from '../data/tools';
 
-const apps = [
-  {
-    title: 'Animate Code',
-    imageUrl: '/Tools/animate_code.png',
-    githubUrl: 'https://github.com/JohnVersus/animate_code',
-    websiteUrl: 'https://animate-code-pi.vercel.app',
-    description: 'Turn a snippet of code into a short video.',
-  },
-  {
-    title: 'GitHub Social Image Generator',
-    imageUrl: '/Tools/github_social_image_generator.png',
-    githubUrl: 'https://github.com/JohnVersus/github-social-image-generator',
-    websiteUrl: 'https://github-social-image-generator.vercel.app/',
-    description: 'A preview picture for a GitHub repository.',
-  },
-  {
-    title: 'GPT Actions Python Boilerplate',
-    githubUrl: 'https://github.com/JohnVersus/gpt-actions-python-vercel-boilerplate',
-    websiteUrl: 'https://gpt-actions-python-vercel-boilerplate.vercel.app',
-    description: 'A starting point for a custom ChatGPT action.',
-  },
-  {
-    title: 'Solana NFT Minter',
-    githubUrl: 'https://github.com/JohnVersus/solana-nft-minter',
-    description: 'Mint an NFT on Solana.',
-  },
-  {
-    title: 'Solana NFT Explorer',
-    githubUrl: 'https://github.com/JohnVersus/solana-nft-explorer',
-    description: 'See the NFTs in a Solana wallet.',
-  },
-];
+const description =
+  'Free tools for college forms and study. Shrink a photo or a PDF, calculate GPA, and check whether an essay is easy to read. Files stay on your phone.';
+const structured = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'College tools',
+  itemListElement: studentTools.map((tool, index) => ({
+    '@type': 'ListItem',
+    position: index + 1,
+    name: tool.name,
+    url: `https://johnversus.dev${tool.href}`,
+  })),
+};
 ---
 
-<Base>
-  <main class="column">
-    <JumpNav />
-    <h1 class="lede">
-      The form wants<br />this photo under
-      <span class="measure" id="home-measure">50 KB</span>
-    </h1>
-    <p class="support">Drop it here. You’ll see how much smaller it got before you save anything.</p>
-
-    <form class="panel" id="photo-form">
-      <div class="choices" id="presets">
-        <button type="button" class="ghost" data-kb="20">20 KB</button>
-        <button type="button" class="ghost" data-kb="50">50 KB</button>
-        <button type="button" class="ghost" data-kb="100">100 KB</button>
-        <button type="button" class="ghost" data-kb="200">200 KB</button>
-      </div>
-      <div class="row stack-top">
-        <label class="filebtn">
-          Choose a photo
-          <input id="photo" type="file" accept="image/*" required />
-        </label>
-        <label class="field">
-          Or type a size
-          <input id="target" type="number" min="10" max="5000" value="50" inputmode="numeric" />
-        </label>
-        <button type="submit">Make it smaller</button>
-      </div>
-      <p class="status" id="status" aria-live="polite">Drop a photo on this box, or choose one. A normal photo works best.</p>
-      <div class="result" id="result" hidden>
-        <p class="big" id="out-size"></p>
-        <p class="saved" id="saved" hidden></p>
-        <div class="meter" hidden><span id="meter-fill"></span></div>
-        <img class="preview" id="out-preview" alt="The smaller photo" />
-        <p class="note" id="out-note"></p>
-        <button type="button" id="save">Download photo</button>
-      </div>
-    </form>
-
-    <ToolDesk jumps={false} />
-
-    <section class="block" id="work" aria-labelledby="work-heading">
-      <h2 id="work-heading">Other things John has built</h2>
-      <ul class="work">
-        {
-          apps.map((app) => (
-            <li>
-              {app.imageUrl ? (
-                <img src={app.imageUrl} alt="" width="160" height="110" />
-              ) : (
-                <div class="work-fallback" aria-hidden="true">
-                  {app.title.slice(0, 1)}
-                </div>
-              )}
-              <div>
-                <h3>{app.title}</h3>
-                <p>{app.description}</p>
-                <div class="work-links">
-                  <a href={app.githubUrl} target="_blank" rel="noreferrer">
-                    GitHub
-                  </a>
-                  <a href={app.websiteUrl ?? app.githubUrl} target="_blank" rel="noreferrer">
-                    {app.websiteUrl ? 'Open' : 'Repository'}
-                  </a>
-                </div>
-              </div>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
-
-    <section class="block" id="contact" aria-labelledby="contact-heading">
-      <h2 id="contact-heading">Write to John</h2>
-      <ul class="reach">
-        <li>
-          <a href="https://x.com/johnvs_nagendra" target="_blank" rel="noreferrer">
-            X <span>@johnvs_nagendra</span>
-          </a>
-        </li>
-        <li>
-          <a href="https://github.com/JohnVersus" target="_blank" rel="noreferrer">
-            GitHub <span>JohnVersus</span>
-          </a>
-        </li>
-        <li>
-          <a href="https://discord.com/users/JohnVersus#1595" target="_blank" rel="noreferrer">
-            Discord <span>JohnVersus#1595</span>
-          </a>
-        </li>
-      </ul>
-      <form class="note-form" id="note-form">
-        <h3>Send a note</h3>
-        <p class="quiet">This opens an email to John. Nothing is stored here.</p>
-        <label class="field">
-          Message
-          <textarea id="message" name="message" rows="6" required placeholder="Hi John, I have an idea..."></textarea>
-        </label>
-        <div class="row">
-          <button type="submit">Open email</button>
-        </div>
-        <p class="status" id="note-hint" hidden>If nothing opened, email admin@johnversus.dev.</p>
-      </form>
-    </section>
-  </main>
-</Base>
-
-<script>
-  import { bindPhotoForm } from '../scripts/photo';
-
-  bindPhotoForm(document.querySelector('#home-measure'));
-
-  const noteForm = document.querySelector<HTMLFormElement>('#note-form');
-  noteForm?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const message = String(new FormData(noteForm).get('message') ?? '');
-    const mailto = `mailto:admin@johnversus.dev?subject=${encodeURIComponent('Contacting John')}&body=${encodeURIComponent(`Hi John,\n\n${message}`)}`;
-    window.location.href = mailto;
-    document.getElementById('note-hint')?.removeAttribute('hidden');
-  });
-</script>
+<Frame
+  title="College tools for forms and study — John Versus"
+  description={description}
+  path="/"
+>
+  <h1 class="lede">
+    The form wants<br />this photo under
+    <span class="measure" id="home-measure">50 KB</span>
+  </h1>
+  <p class="support">Paste it, or drop it. The smaller copy shows up beside the original, and the file never leaves your phone.</p>
+  <PhotoBench />
+  <script type="application/ld+json" set:html={JSON.stringify(structured)} />
+</Frame>

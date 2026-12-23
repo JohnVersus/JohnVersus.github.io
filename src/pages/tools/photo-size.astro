@@ -1,45 +1,13 @@
 ---
 import Tool from '../../layouts/Tool.astro';
+import PhotoBench from '../../components/PhotoBench.astro';
 ---
 
 <Tool
-  place="For the form"
-  placeHref="/tools#form"
-  title="Shrink a photo"
-  description="Drop a picture and pick the size the form wants. You’ll see the smaller copy before you save it."
+  title="Shrink a photo to 50KB or 100KB — John Versus"
+  headline="Shrink a photo"
+  description="Paste a picture, drop it, or choose one. Set the size the form wants, and compare the original with the smaller copy before you save."
+  path="/tools/photo-size/"
 >
-  <form class="panel" id="photo-form">
-    <div class="row">
-      <label class="filebtn">
-        Choose a photo
-        <input id="photo" type="file" accept="image/*" required />
-      </label>
-      <label class="field">
-        Size in KB
-        <input id="target" type="number" min="10" max="5000" value="50" />
-      </label>
-      <button type="submit">Make it smaller</button>
-    </div>
-    <div class="choices" id="presets">
-      <button type="button" class="ghost" data-kb="20">20 KB</button>
-      <button type="button" class="ghost" data-kb="50">50 KB</button>
-      <button type="button" class="ghost" data-kb="100">100 KB</button>
-      <button type="button" class="ghost" data-kb="200">200 KB</button>
-    </div>
-    <p class="status" id="status" aria-live="polite">Drop a photo on this box, or choose one. A normal photo works best.</p>
-    <div class="result" id="result" hidden>
-      <p class="big" id="out-size"></p>
-      <p class="saved" id="saved" hidden></p>
-      <div class="meter" hidden><span id="meter-fill"></span></div>
-      <img class="preview" id="out-preview" alt="The smaller photo" />
-      <p class="note" id="out-note"></p>
-      <button type="button" id="save">Download photo</button>
-    </div>
-  </form>
+  <PhotoBench />
 </Tool>
-
-<script>
-  import { bindPhotoForm } from '../../scripts/photo';
-
-  bindPhotoForm();
-</script>

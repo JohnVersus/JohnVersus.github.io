@@ -6,6 +6,7 @@
   --line: #d5dee5;
   --stamp: #0f5e5a;
   --stamp-deep: #0a4542;
+  --tint: #e7f3f2;
   --font: 'Familjen Grotesk', 'Segoe UI', sans-serif;
 }
 
@@ -73,23 +74,25 @@ select {
   outline-offset: 3px;
 }
 
-.site-header,
-.site-footer,
-.column {
-  width: min(44rem, calc(100% - 2rem));
-  margin-inline: auto;
+.app {
+  display: grid;
+  grid-template-columns: 16.75rem minmax(0, 1fr);
+  min-height: 100vh;
 }
 
-.site-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem 1.25rem;
-  flex-wrap: wrap;
-  padding: 1.15rem 0 0.2rem;
+.side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+  padding: 1rem 0.75rem 1.5rem;
+  background: var(--sheet);
+  border-right: 1px solid var(--line);
 }
 
-.site-name {
+.brand {
+  display: block;
+  padding: 0.25rem 0.6rem 0.35rem;
   color: var(--ink);
   font-size: 1.15rem;
   font-weight: 700;
@@ -97,39 +100,43 @@ select {
   text-decoration: none;
 }
 
-.site-nav {
+.rail-label {
+  margin: 1rem 0 0.2rem;
+  padding: 0 0.6rem;
+  color: var(--quiet);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+.rail-link {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.85rem 1.1rem;
-}
-
-.site-nav a {
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.6rem;
+  border-radius: 6px;
   color: var(--ink);
-  text-decoration: none;
   font-weight: 600;
+  text-decoration: none;
 }
 
-.site-nav a:hover,
-.site-nav a[aria-current='page'] {
+.rail-link:hover {
   color: var(--stamp);
 }
 
-.site-footer {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.15rem;
-  padding: 2.75rem 0 2.2rem;
-  color: var(--quiet);
+.rail-link[aria-current='page'] {
+  background: var(--tint);
+  color: var(--stamp-deep);
 }
 
-.site-footer a {
-  color: var(--quiet);
-  text-decoration: none;
-  font-weight: 600;
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
 }
 
-.site-footer a:hover {
-  color: var(--ink);
+.main {
+  min-width: 0;
+  padding: 1.35rem 1.5rem 3rem;
 }
 
 h1,
@@ -138,6 +145,23 @@ h2,
   font-weight: 700;
   letter-spacing: -0.035em;
   line-height: 1.08;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.7rem);
+}
+
+.quiet,
+.note,
+.status {
+  color: var(--quiet);
+  line-height: 1.5;
+}
+
+.main > .quiet {
+  max-width: 40rem;
+  margin: 0.7rem 0 0;
 }
 
 button,
@@ -207,6 +231,10 @@ label.field {
 input[type='text'],
 input[type='number'],
 input[type='url'],
+input[type='password'],
+input[type='email'],
+input[type='tel'],
+input[type='color'],
 textarea,
 select {
   width: 100%;
@@ -219,15 +247,19 @@ select {
   font-size: 1rem;
 }
 
+input[type='color'] {
+  padding: 0.3rem;
+}
+
 textarea {
-  min-height: 9rem;
+  min-height: 12rem;
   resize: vertical;
   line-height: 1.5;
 }
 
 .panel {
-  margin-top: 1.35rem;
-  padding: 1.15rem 1.1rem 1.25rem;
+  margin-top: 0;
+  padding: 1.05rem 1rem 1.15rem;
   background: var(--sheet);
   border: 0;
   border-left: 4px solid var(--stamp);
@@ -258,19 +290,6 @@ textarea {
   flex: 1 1 8rem;
 }
 
-.note,
-.status,
-.quiet {
-  color: var(--quiet);
-  line-height: 1.5;
-}
-
-.preview {
-  width: min(100%, 16rem);
-  margin: 0.7rem 0 0.85rem;
-  background: #e6eef1;
-}
-
 .saved {
   margin: 0.55rem 0 0;
   font-weight: 700;
@@ -290,10 +309,57 @@ textarea {
   background: var(--stamp);
 }
 
-.panel.is-over {
+.panel.is-over,
+.stage.is-over {
   background: #f4fbfa;
   outline: 2px dashed var(--stamp);
   outline-offset: -10px;
+}
+
+@media (max-width: 860px) {
+  .app {
+    display: block;
+  }
+
+  .side {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    height: auto;
+    padding: 0.55rem 0.7rem 0.65rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .rail {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    overflow-x: auto;
+    padding-top: 0.15rem;
+  }
+
+  .rail-group {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    flex: none;
+  }
+
+  .rail-label {
+    margin: 0 0.25rem 0 0;
+    padding: 0;
+    white-space: nowrap;
+    font-size: 0.82rem;
+  }
+
+  .rail-link span {
+    white-space: nowrap;
+  }
+
+  .main {
+    padding: 1.1rem 1rem 2.5rem;
+  }
 }
 
 @media (max-width: 560px) {

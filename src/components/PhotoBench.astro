@@ -1,0 +1,46 @@
+<div class="workspace">
+  <form class="panel" id="photo-form">
+    <div class="choices" id="presets">
+      <button type="button" class="ghost" data-kb="20">20 KB</button>
+      <button type="button" class="ghost" data-kb="50">50 KB</button>
+      <button type="button" class="ghost" data-kb="100">100 KB</button>
+      <button type="button" class="ghost" data-kb="200">200 KB</button>
+    </div>
+    <div class="row stack-top">
+      <label class="filebtn">
+        Choose a photo
+        <input id="photo" type="file" accept="image/*" />
+      </label>
+      <button type="button" class="ghost" id="paste-photo">Paste</button>
+      <label class="field">
+        Size in KB
+        <input id="target" type="number" min="10" max="5000" value="50" inputmode="numeric" />
+      </label>
+    </div>
+    <p class="status" id="status" aria-live="polite">Paste a picture, drop it on this box, or choose one.</p>
+  </form>
+  <aside class="stage" id="stage">
+    <p class="stage-label">Preview</p>
+    <div class="pair" id="pair" hidden>
+      <figure>
+        <img id="before-preview" alt="Original photo" />
+        <figcaption id="before-caption">Original</figcaption>
+      </figure>
+      <figure>
+        <img id="out-preview" alt="Smaller photo" />
+        <figcaption id="after-caption">Smaller copy</figcaption>
+      </figure>
+    </div>
+    <p class="big" id="out-size" hidden></p>
+    <p class="saved" id="saved" hidden></p>
+    <div class="meter" hidden><span id="meter-fill"></span></div>
+    <p class="note" id="out-note">The original and the smaller copy will sit here, side by side.</p>
+    <button type="button" id="save" hidden>Download photo</button>
+  </aside>
+</div>
+
+<script>
+  import { bindPhotoForm } from '../scripts/photo';
+
+  bindPhotoForm(document.querySelector('#home-measure'));
+</script>

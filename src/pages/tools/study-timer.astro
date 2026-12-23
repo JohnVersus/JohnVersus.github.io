@@ -3,41 +3,53 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
-  place="Study"
-  placeHref="/tools#study"
-  title="Study timer"
-  description="Twenty-five quiet minutes, then a five minute break. You can change the minutes if you like."
+  title="Study timer for one quiet block — John Versus"
+  headline="Study timer"
+  description="Name one chapter or one assignment, then give it 25 quiet minutes. When the block ends, stand up for the short break. The count stays on this page."
+  path="/tools/study-timer/"
 >
-  <div class="panel">
-    <div class="clockwrap">
-      <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
-        <circle class="ring-track" cx="60" cy="60" r="52"></circle>
-        <circle class="ring-value" id="ring" cx="60" cy="60" r="52"></circle>
-      </svg>
-      <p class="big" id="clock">25:00</p>
-    </div>
-    <p class="status" id="phase">Ready to focus</p>
-    <div class="row">
+  <div class="workspace stage-first">
+    <div class="panel">
       <label class="field">
-        Focus minutes
-        <input id="focus" type="number" min="1" max="120" value="25" />
+        This block is for
+        <input id="task" type="text" placeholder="Chapter 4, or the assignment" />
       </label>
-      <label class="field">
-        Break minutes
-        <input id="rest" type="number" min="1" max="60" value="5" />
-      </label>
+      <div class="row stack-top">
+        <label class="field">
+          Focus minutes
+          <input id="focus" type="number" min="1" max="120" value="25" />
+        </label>
+        <label class="field">
+          Break minutes
+          <input id="rest" type="number" min="1" max="60" value="5" />
+        </label>
+      </div>
+      <div class="row stack-top">
+        <button type="button" id="start">Start</button>
+        <button type="button" class="ghost" id="pause">Pause</button>
+        <button type="button" class="ghost" id="reset">Reset</button>
+      </div>
+      <p class="status">The space bar starts and pauses, unless you are typing a name.</p>
     </div>
-    <div class="row stack-top">
-      <button type="button" id="start">Start</button>
-      <button type="button" class="ghost" id="pause">Pause</button>
-      <button type="button" class="ghost" id="reset">Reset</button>
-    </div>
+    <aside class="stage">
+      <p class="stage-label" id="phase">Ready when you are</p>
+      <div class="clockwrap">
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-value" id="ring" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <p class="big" id="clock">25:00</p>
+      </div>
+      <p class="saved" id="rounds">No blocks finished today yet.</p>
+    </aside>
   </div>
 </Tool>
 
 <script>
   const clock = document.querySelector('#clock')!;
   const phase = document.querySelector('#phase')!;
+  const roundsLabel = document.querySelector('#rounds')!;
+  const taskInput = document.querySelector<HTMLInputElement>('#task')!;
   const focusInput = document.querySelector<HTMLInputElement>('#focus')!;
   const restInput = document.querySelector<HTMLInputElement>('#rest')!;
   const start = document.querySelector<HTMLButtonElement>('#start')!;
@@ -45,6 +57,7 @@ import Tool from '../../layouts/Tool.astro';
   const ring = document.querySelector<SVGCircleElement>('#ring')!;
   const ringLength = 2 * Math.PI * 52;
   ring.style.strokeDasharray = String(ringLength);
+  const pageTitle = document.title;
   let mode: 'focus' | 'rest' = 'focus';
   let remaining = 25 * 60;
   let span = 25 * 60;
@@ -52,12 +65,32 @@ import Tool from '../../layouts/Tool.astro';
   let running = false;
   let started = false;
 
+  const dayKey = () => {
+    const now = new Date();
+    return `johnversus-rounds-${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+  };
+
+  let rounds = Number(localStorage.getItem(dayKey()) || '0') || 0;
+  taskInput.value = localStorage.getItem('johnversus-timer-task') || '';
+
+  const taskName = () => taskInput.value.trim();
+
+  const paintRounds = () => {
+    roundsLabel.textContent = rounds === 0 ? 'No blocks finished today yet.' : rounds === 1 ? '1 block finished today.' : `${rounds} blocks finished today.`;
+  };
+
   const show = () => {
     const minutes = Math.floor(remaining / 60);
     const seconds = remaining % 60;
     clock.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
     const left = span > 0 ? remaining / span : 1;
     ring.style.strokeDashoffset = String(ringLength * (1 - Math.min(1, Math.max(0, left))));
+    if (started && running) {
+      const name = taskName() || (mode === 'focus' ? 'Focus' : 'Break');
+      document.title = `${clock.textContent} · ${name}`;
+    } else {
+      document.title = pageTitle;
+    }
   };
 
   const chime = () => {
@@ -76,11 +109,16 @@ import Tool from '../../layouts/Tool.astro';
     remaining -= 1;
     if (remaining <= 0) {
       chime();
+      if (mode === 'focus') {
+        rounds += 1;
+        localStorage.setItem(dayKey(), String(rounds));
+        paintRounds();
+      }
       mode = mode === 'focus' ? 'rest' : 'focus';
       const minutes = Number(mode === 'focus' ? focusInput.value : restInput.value) || 1;
       remaining = minutes * 60;
       span = remaining;
-      phase.textContent = mode === 'focus' ? 'Time to focus again' : 'Take a short break';
+      phase.textContent = mode === 'focus' ? taskName() || 'Time to focus again' : 'Stand up. The break is short.';
     }
     show();
   };
@@ -96,15 +134,17 @@ import Tool from '../../layouts/Tool.astro';
       show();
     }
     running = true;
-    phase.textContent = mode === 'focus' ? 'Focusing' : 'On a break';
+    phase.textContent = mode === 'focus' ? taskName() || 'Focusing' : 'Stand up. The break is short.';
     timer = setInterval(tick, 1000);
+    show();
   });
 
   pause.addEventListener('click', () => {
     if (timer) clearInterval(timer);
     timer = null;
     running = false;
-    phase.textContent = 'Paused';
+    phase.textContent = 'Paused. The time is still yours.';
+    show();
   });
 
   document.querySelector('#reset')!.addEventListener('click', () => {
@@ -115,18 +155,31 @@ import Tool from '../../layouts/Tool.astro';
     mode = 'focus';
     remaining = (Number(focusInput.value) || 25) * 60;
     span = remaining;
-    phase.textContent = 'Ready to focus';
+    phase.textContent = 'Ready when you are';
     show();
+  });
+
+  focusInput.addEventListener('input', () => {
+    if (started) return;
+    remaining = (Number(focusInput.value) || 25) * 60;
+    span = remaining;
+    show();
+  });
+
+  taskInput.addEventListener('input', () => {
+    localStorage.setItem('johnversus-timer-task', taskInput.value);
+    if (running && mode === 'focus') phase.textContent = taskName() || 'Focusing';
   });
 
   document.addEventListener('keydown', (event) => {
     if (event.code !== 'Space') return;
     const target = event.target as HTMLElement | null;
-    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+    if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
     event.preventDefault();
     if (running) pause.click();
     else start.click();
   });
 
+  paintRounds();
   show();
 </script>

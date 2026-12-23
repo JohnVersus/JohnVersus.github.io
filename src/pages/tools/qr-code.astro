@@ -3,58 +3,295 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
-  place="Study"
-  placeHref="/tools#study"
-  title="QR code"
-  description="Type a link or a short note. The code appears as you type, ready to save."
+  title="QR code for a link, phone, email, or Wi-Fi — John Versus"
+  headline="QR code"
+  description="A link, a short note, a phone number, an email, or a Wi-Fi login. Add a small picture in the middle if you like. It is made on this page."
+  path="/tools/qr-code/"
 >
-  <form class="panel" id="qr-form">
-    <label class="field">
-      Link or note
-      <input id="qr-text" type="text" placeholder="https://johnversus.dev/tools" required />
-    </label>
-    <div class="row stack-top">
-      <button type="submit">Make the code</button>
-      <button type="button" class="ghost" id="qr-save" hidden>Download picture</button>
-    </div>
-    <div class="result" id="qr-result" hidden>
-      <canvas class="qr" id="qr-canvas" width="280" height="280"></canvas>
-    </div>
-  </form>
+  <div class="workspace stage-first">
+    <form class="panel" id="qr-form">
+      <div class="choices" id="kinds">
+        <button type="button" class="ghost" data-kind="link" aria-pressed="true">Link</button>
+        <button type="button" class="ghost" data-kind="note">Note</button>
+        <button type="button" class="ghost" data-kind="phone">Phone</button>
+        <button type="button" class="ghost" data-kind="email">Email</button>
+        <button type="button" class="ghost" data-kind="wifi">Wi-Fi</button>
+      </div>
+
+      <div class="stack" data-panel="link">
+        <label class="field">
+          Link
+          <input id="qr-link" type="url" placeholder="https://" />
+        </label>
+      </div>
+      <div class="stack" data-panel="note" hidden>
+        <label class="field">
+          Note
+          <input id="qr-note" type="text" placeholder="A short note" />
+        </label>
+      </div>
+      <div class="stack" data-panel="phone" hidden>
+        <label class="field">
+          Phone number
+          <input id="qr-phone" type="tel" placeholder="+91 98765 43210" />
+        </label>
+      </div>
+      <div class="stack" data-panel="email" hidden>
+        <label class="field">
+          Email
+          <input id="qr-email" type="email" placeholder="name@college.edu" />
+        </label>
+        <label class="field">
+          Subject, if you want one
+          <input id="qr-subject" type="text" placeholder="About the assignment" />
+        </label>
+      </div>
+      <div class="stack" data-panel="wifi" hidden>
+        <label class="field">
+          Network name
+          <input id="qr-ssid" type="text" placeholder="Hostel Wi-Fi" />
+        </label>
+        <label class="field">
+          Password
+          <input id="qr-pass" type="text" placeholder="Leave blank if there is none" autocomplete="off" />
+        </label>
+        <label class="field">
+          Security
+          <select id="qr-security">
+            <option value="WPA">WPA / WPA2</option>
+            <option value="WEP">WEP</option>
+            <option value="nopass">No password</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Hidden network</span>
+          <select id="qr-hidden">
+            <option value="false">No</option>
+            <option value="true">Yes</option>
+          </select>
+        </label>
+      </div>
+
+      <p class="note" style="margin-top: 1rem">Colour</p>
+      <div class="swatches" id="swatches">
+        <button type="button" data-color="#1c2430" style="background:#1c2430" aria-label="Ink" aria-pressed="true"></button>
+        <button type="button" data-color="#0f5e5a" style="background:#0f5e5a" aria-label="Teal"></button>
+        <button type="button" data-color="#8f2d3a" style="background:#8f2d3a" aria-label="Berry"></button>
+      </div>
+      <label class="field stack-top">
+        Or pick a darker colour
+        <input id="qr-custom" type="color" value="#1c2430" />
+      </label>
+      <p class="status" id="qr-color-note"></p>
+
+      <p class="note">Picture in the middle, optional</p>
+      <div class="row">
+        <label class="filebtn ghost">
+          Choose a picture
+          <input id="qr-logo" type="file" accept="image/*" />
+        </label>
+        <button type="button" class="ghost" id="qr-paste">Paste</button>
+        <button type="button" class="ghost" id="qr-clear" hidden>Remove picture</button>
+      </div>
+    </form>
+    <aside class="stage" id="qr-stage">
+      <p class="stage-label">The code</p>
+      <canvas class="qr" id="qr-canvas" hidden></canvas>
+      <p class="note" id="qr-hint">Fill in the details and the code appears here.</p>
+      <button type="button" id="qr-save" hidden>Download picture</button>
+    </aside>
+  </div>
 </Tool>
 
 <script>
   import QRCode from 'qrcode';
+  import { fileFromClipboard, isImage, watchDrop, watchPaste } from '../../scripts/paste';
 
   const form = document.querySelector<HTMLFormElement>('#qr-form')!;
-  const input = document.querySelector<HTMLInputElement>('#qr-text')!;
   const canvas = document.querySelector<HTMLCanvasElement>('#qr-canvas')!;
-  const result = document.querySelector<HTMLDivElement>('#qr-result')!;
+  const hint = document.querySelector('#qr-hint')!;
   const save = document.querySelector<HTMLButtonElement>('#qr-save')!;
-
+  const colorNote = document.querySelector('#qr-color-note')!;
+  const clearLogo = document.querySelector<HTMLButtonElement>('#qr-clear')!;
+  let kind = 'link';
+  let dark = '#1c2430';
+  let logo: HTMLImageElement | null = null;
   let pending = 0;
-  const draw = async () => {
-    const text = input.value.trim();
-    if (!text) {
-      result.hidden = true;
-      save.hidden = true;
-      return;
-    }
-    await QRCode.toCanvas(canvas, text, { width: 560, margin: 1, color: { dark: '#1c2430', light: '#ffffff' } });
-    result.hidden = false;
-    save.hidden = false;
+
+  const field = (id: string) => document.querySelector<HTMLInputElement | HTMLSelectElement>(id)?.value.trim() || '';
+
+  const contrast = (hex: string) => {
+    const raw = hex.replace('#', '');
+    if (!/^[0-9a-fA-F]{6}$/.test(raw)) return 1;
+    const n = Number.parseInt(raw, 16);
+    const lin = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((channel) => {
+      const s = channel / 255;
+      return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    });
+    const light = 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+    return 1.05 / (light + 0.05);
   };
 
-  input.addEventListener('input', () => {
+  const wifiEscape = (value: string) => value.replace(/\\/g, '\\\\').replace(/([;,:"])/g, '\\$1');
+
+  const payload = () => {
+    if (kind === 'link') return field('#qr-link');
+    if (kind === 'note') return field('#qr-note');
+    if (kind === 'phone') {
+      const phone = field('#qr-phone').replace(/[^\d+]/g, '');
+      return phone ? `tel:${phone}` : '';
+    }
+    if (kind === 'email') {
+      const email = field('#qr-email');
+      if (!email) return '';
+      const subject = field('#qr-subject');
+      return subject ? `mailto:${email}?subject=${encodeURIComponent(subject)}` : `mailto:${email}`;
+    }
+    const name = field('#qr-ssid');
+    if (!name) return '';
+    const security = field('#qr-security') || 'WPA';
+    const pass = security === 'nopass' ? '' : field('#qr-pass');
+    const hidden = field('#qr-hidden') === 'true' ? 'true' : 'false';
+    return `WIFI:T:${security};S:${wifiEscape(name)};P:${wifiEscape(pass)};H:${hidden};;`;
+  };
+
+  const paintSwatch = () => {
+    document.querySelectorAll<HTMLButtonElement>('#swatches button').forEach((button) => {
+      button.setAttribute('aria-pressed', button.dataset.color?.toLowerCase() === dark.toLowerCase() ? 'true' : 'false');
+    });
+  };
+
+  const useColor = (hex: string) => {
+    if (contrast(hex) < 4.5) {
+      colorNote.textContent = 'That colour is too light for a phone to read. A darker one works.';
+      return;
+    }
+    dark = hex;
+    colorNote.textContent = '';
+    paintSwatch();
+    schedule();
+  };
+
+  const draw = async () => {
+    const text = payload();
+    if (!text) {
+      canvas.hidden = true;
+      save.hidden = true;
+      hint.textContent = 'Fill in the details and the code appears here.';
+      return;
+    }
+    try {
+      await QRCode.toCanvas(canvas, text, {
+        errorCorrectionLevel: 'H',
+        width: 640,
+        margin: 2,
+        color: { dark, light: '#ffffff' },
+      });
+    } catch {
+      canvas.hidden = true;
+      save.hidden = true;
+      hint.textContent = 'That is a bit long for one code. Shorten it and it will appear.';
+      return;
+    }
+    if (logo) {
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        const box = canvas.width * 0.22;
+        const pad = box * 0.18;
+        const x = (canvas.width - box) / 2;
+        const y = (canvas.height - box) / 2;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x - pad, y - pad, box + pad * 2, box + pad * 2);
+        ctx.drawImage(logo, x, y, box, box);
+      }
+    }
+    canvas.hidden = false;
+    save.hidden = false;
+    hint.textContent = logo
+      ? 'The picture sits in the middle and leaves the corners clear, so a phone can still read it.'
+      : 'Point a phone camera at it, or save the picture.';
+  };
+
+  const schedule = () => {
     window.clearTimeout(pending);
     pending = window.setTimeout(() => {
       void draw();
-    }, 150);
+    }, 120);
+  };
+
+  const setKind = (next: string) => {
+    kind = next;
+    document.querySelectorAll<HTMLButtonElement>('#kinds button').forEach((button) => {
+      button.setAttribute('aria-pressed', button.dataset.kind === next ? 'true' : 'false');
+    });
+    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((panel) => {
+      panel.hidden = panel.dataset.panel !== next;
+    });
+    schedule();
+  };
+
+  const useLogo = (file: File) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      if (logo?.src.startsWith('blob:')) URL.revokeObjectURL(logo.src);
+      logo = image;
+      clearLogo.hidden = false;
+      void draw();
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      hint.textContent = 'That picture could not be used. Try a JPG or PNG.';
+    };
+    image.src = url;
+  };
+
+  document.querySelector('#kinds')!.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-kind]');
+    if (!button?.dataset.kind) return;
+    setKind(button.dataset.kind);
   });
 
-  form.addEventListener('submit', async (event) => {
+  form.addEventListener('input', schedule);
+  form.addEventListener('submit', (event) => {
     event.preventDefault();
-    await draw();
+    void draw();
+  });
+
+  document.querySelector('#swatches')!.addEventListener('click', (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-color]');
+    if (!button?.dataset.color) return;
+    const custom = document.querySelector<HTMLInputElement>('#qr-custom')!;
+    custom.value = button.dataset.color;
+    useColor(button.dataset.color);
+  });
+
+  document.querySelector('#qr-custom')!.addEventListener('input', (event) => {
+    useColor((event.target as HTMLInputElement).value);
+  });
+
+  document.querySelector<HTMLInputElement>('#qr-logo')!.addEventListener('change', () => {
+    const file = document.querySelector<HTMLInputElement>('#qr-logo')!.files?.[0];
+    if (file && isImage(file)) useLogo(file);
+  });
+
+  document.querySelector('#qr-paste')!.addEventListener('click', async () => {
+    const file = await fileFromClipboard(isImage);
+    if (file) useLogo(file);
+    else hint.textContent = 'Copy a picture first, then paste it here.';
+  });
+
+  clearLogo.addEventListener('click', () => {
+    if (logo?.src.startsWith('blob:')) URL.revokeObjectURL(logo.src);
+    logo = null;
+    clearLogo.hidden = true;
+    void draw();
+  });
+
+  watchPaste(isImage, useLogo);
+  watchDrop(document.querySelector('#qr-stage')!, (files) => {
+    const file = files.find(isImage);
+    if (file) useLogo(file);
   });
 
   save.addEventListener('click', () => {

@@ -1,0 +1,64 @@
+---
+import Tool from '../../layouts/Tool.astro';
+---
+
+<Tool
+  title="Readability score and reading age — John Versus"
+  headline="Readability"
+  description="Paste a passage. The side shows how easy it is to read, and roughly which age would find it comfortable. Nothing is uploaded."
+  path="/tools/readability/"
+>
+  <div class="workspace stage-first">
+    <div class="panel">
+      <label class="field">
+        The passage
+        <textarea id="passage" placeholder="Paste an essay, a paragraph, or some notes…"></textarea>
+      </label>
+      <p class="status">This uses the Flesch reading ease score, a common way to judge how hard a passage is.</p>
+    </div>
+    <aside class="stage">
+      <p class="stage-label">How it reads</p>
+      <p class="big" id="ease">—</p>
+      <p class="saved" id="label">Paste some writing.</p>
+      <p class="note" id="who"></p>
+      <p class="note" id="tip"></p>
+      <div class="stats">
+        <div class="stat"><span>Words</span><strong id="r-words">0</strong></div>
+        <div class="stat"><span>Sentences</span><strong id="r-sentences">0</strong></div>
+      </div>
+    </aside>
+  </div>
+</Tool>
+
+<script>
+  import { readPassage } from '../../scripts/readability';
+
+  const box = document.querySelector<HTMLTextAreaElement>('#passage')!;
+  const ease = document.querySelector('#ease')!;
+  const label = document.querySelector('#label')!;
+  const who = document.querySelector('#who')!;
+  const tip = document.querySelector('#tip')!;
+  const words = document.querySelector('#r-words')!;
+  const sentences = document.querySelector('#r-sentences')!;
+
+  const paint = () => {
+    const result = readPassage(box.value);
+    if (!result) {
+      ease.textContent = '—';
+      label.textContent = box.value.trim() ? 'Add a full sentence so this can judge it.' : 'Paste some writing.';
+      who.textContent = '';
+      tip.textContent = '';
+      words.textContent = '0';
+      sentences.textContent = '0';
+      return;
+    }
+    ease.textContent = String(result.ease);
+    label.textContent = result.label;
+    who.textContent = result.who;
+    tip.textContent = result.tip;
+    words.textContent = String(result.words);
+    sentences.textContent = String(result.sentences);
+  };
+
+  box.addEventListener('input', paint);
+</script>

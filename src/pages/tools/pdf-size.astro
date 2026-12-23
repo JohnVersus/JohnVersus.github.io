@@ -3,159 +3,202 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
-  place="For the form"
-  placeHref="/tools#form"
-  title="Shrink a PDF"
-  description="Drop a PDF and aim for a size. You can watch each page, then save the smaller copy. Text looks a little softer. It works best up to 20 pages."
+  title="Shrink a PDF and keep the words sharp — John Versus"
+  headline="Shrink a PDF"
+  description="Paste or drop a PDF. The pictures get smaller and the words stay as words, so they do not turn into a blur. You can see the first page before you save."
+  path="/tools/pdf-size/"
 >
-  <form class="panel" id="shrink-form">
-    <div class="row">
-      <label class="filebtn">
-        Choose a PDF
-        <input id="pdf" type="file" accept="application/pdf,.pdf" required />
-      </label>
-      <label class="field">
-        Aim for KB
-        <input id="aim" type="number" min="50" max="20000" value="200" />
-      </label>
-      <button type="submit" id="shrink">Make a smaller copy</button>
-    </div>
-    <div class="choices">
-      <button type="button" class="ghost" data-kb="100">100 KB</button>
-      <button type="button" class="ghost" data-kb="200">200 KB</button>
-      <button type="button" class="ghost" data-kb="500">500 KB</button>
-      <button type="button" class="ghost" data-kb="1000">1 MB</button>
-    </div>
-    <p class="status" id="shrink-status" aria-live="polite">Drop a PDF on this box. The original stays on your device.</p>
-    <div class="result" id="shrink-result" hidden>
-      <p class="big" id="shrink-size"></p>
+  <div class="workspace">
+    <form class="panel" id="shrink-form">
+      <div class="row">
+        <label class="filebtn">
+          Choose a PDF
+          <input id="pdf" type="file" accept="application/pdf,.pdf" />
+        </label>
+        <button type="button" class="ghost" id="paste-pdf">Paste</button>
+        <label class="field">
+          Aim for KB
+          <input id="aim" type="number" min="50" max="20000" value="500" />
+        </label>
+      </div>
+      <div class="choices">
+        <button type="button" class="ghost" data-kb="200">200 KB</button>
+        <button type="button" class="ghost" data-kb="500">500 KB</button>
+        <button type="button" class="ghost" data-kb="1000">1 MB</button>
+        <button type="button" class="ghost" data-kb="2000">2 MB</button>
+      </div>
+      <div class="row stack-top">
+        <button type="submit" id="shrink">Shrink it</button>
+      </div>
+      <p class="status" id="shrink-status" aria-live="polite">Paste a PDF, drop it here, or choose one. The words are left alone.</p>
+      <div id="soft-wrap" hidden>
+        <p class="note" id="soft-note"></p>
+        <button type="button" class="ghost" id="soften">Make a softer copy</button>
+      </div>
+    </form>
+    <aside class="stage">
+      <p class="stage-label">First page</p>
+      <canvas class="page" id="pdf-preview" hidden></canvas>
+      <p class="big" id="shrink-size" hidden></p>
       <p class="saved" id="shrink-saved" hidden></p>
       <div class="meter" id="shrink-meter" hidden><span id="shrink-fill"></span></div>
-      <p class="note" id="shrink-note"></p>
-      <button type="button" id="shrink-save">Download PDF</button>
-    </div>
-  </form>
+      <p class="note" id="shrink-note">The first page will show here, so you can check the words are still readable.</p>
+      <button type="button" id="shrink-save" hidden>Download PDF</button>
+    </aside>
+  </div>
 </Tool>
 
 <script>
-  import { PDFDocument } from 'pdf-lib';
   import { download, prettySize } from '../../scripts/files';
-  import { acceptDrop } from '../../scripts/drop';
+  import { fileFromClipboard, isPdf, watchDrop, watchPaste } from '../../scripts/paste';
+  import { drawPdfPreview, shrinkPdfSharp, shrinkPdfSoft } from '../../scripts/pdf-shrink';
 
   const form = document.querySelector<HTMLFormElement>('#shrink-form')!;
   const input = document.querySelector<HTMLInputElement>('#pdf')!;
   const aim = document.querySelector<HTMLInputElement>('#aim')!;
   const status = document.querySelector('#shrink-status')!;
   const button = document.querySelector<HTMLButtonElement>('#shrink')!;
-  const result = document.querySelector<HTMLDivElement>('#shrink-result')!;
+  const canvas = document.querySelector<HTMLCanvasElement>('#pdf-preview')!;
   const outSize = document.querySelector('#shrink-size')!;
   const saved = document.querySelector<HTMLParagraphElement>('#shrink-saved')!;
   const meter = document.querySelector<HTMLElement>('#shrink-meter')!;
   const fill = document.querySelector<HTMLElement>('#shrink-fill')!;
   const note = document.querySelector('#shrink-note')!;
   const save = document.querySelector<HTMLButtonElement>('#shrink-save')!;
+  const softWrap = document.querySelector<HTMLElement>('#soft-wrap')!;
+  const softNote = document.querySelector('#soft-note')!;
+  const soften = document.querySelector<HTMLButtonElement>('#soften')!;
   let ready: Uint8Array | null = null;
+  let source: ArrayBuffer | null = null;
+  let fileName = 'document.pdf';
+  let fileSize = 0;
 
   document.querySelectorAll<HTMLButtonElement>('[data-kb]').forEach((item) => {
     item.addEventListener('click', () => {
-      aim.value = item.dataset.kb || '200';
-      item.parentElement?.querySelectorAll('button').forEach((button) => {
-        button.setAttribute('aria-pressed', button === item ? 'true' : 'false');
+      aim.value = item.dataset.kb || '500';
+      item.parentElement?.querySelectorAll('button').forEach((choice) => {
+        choice.setAttribute('aria-pressed', choice === item ? 'true' : 'false');
       });
     });
   });
 
-  const take = (file: File) => {
-    const transfer = new DataTransfer();
-    transfer.items.add(file);
-    input.files = transfer.files;
-    status.textContent = `${file.name} is ${prettySize(file.size)}. Choose a size, then make the copy.`;
+  const take = async (file: File) => {
+    fileName = file.name;
+    fileSize = file.size;
+    source = await file.arrayBuffer();
+    status.textContent = `${file.name} is ${prettySize(file.size)}. Shrink it when you are ready.`;
+    try {
+      canvas.hidden = false;
+      await drawPdfPreview(new Uint8Array(source), canvas);
+      note.textContent = 'This is the original first page.';
+    } catch {
+      note.textContent = 'The preview could not be drawn, but the file can still be shrunk.';
+    }
   };
 
   input.addEventListener('change', () => {
     const file = input.files?.[0];
-    if (file) take(file);
+    if (file) void take(file);
   });
-  acceptDrop(form, (files) => {
-    const file = files.find((item) => item.type === 'application/pdf' || item.name.toLowerCase().endsWith('.pdf')) || files[0];
-    if (file) take(file);
+  watchPaste(isPdf, (file) => void take(file));
+  watchDrop(form, (files) => {
+    const file = files.find(isPdf);
+    if (file) void take(file);
+  });
+  document.querySelector('#paste-pdf')!.addEventListener('click', async () => {
+    try {
+      const file = await fileFromClipboard(isPdf);
+      if (!file) {
+        status.textContent = 'No PDF was on the clipboard.';
+        return;
+      }
+      await take(file);
+    } catch {
+      status.textContent = 'Pasting was blocked. Use Ctrl+V, or choose the PDF instead.';
+    }
   });
 
-  async function pagesToJpegs(file: File, scale: number, quality: number) {
-    const pdfjs = await import('pdfjs-dist');
-    const worker = await import('pdfjs-dist/build/pdf.worker.min.mjs?url');
-    pdfjs.GlobalWorkerOptions.workerSrc = worker.default;
-    const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
-    if (doc.numPages > 20) throw new Error('long');
-    const images: Uint8Array[] = [];
-    for (let number = 1; number <= doc.numPages; number++) {
-      status.textContent = `Page ${number} of ${doc.numPages}…`;
-      const page = await doc.getPage(number);
-      const view = page.getViewport({ scale });
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.floor(view.width));
-      canvas.height = Math.max(1, Math.floor(view.height));
-      const ctx = canvas.getContext('2d');
-      if (!ctx) throw new Error('canvas');
-      await page.render({ canvasContext: ctx, viewport: view, canvas }).promise;
-      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality));
-      if (!blob) throw new Error('jpeg');
-      images.push(new Uint8Array(await blob.arrayBuffer()));
+  const showResult = async (bytes: Uint8Array, message: string, offerSoft: boolean) => {
+    ready = bytes;
+    const cut = fileSize > 0 ? Math.max(0, Math.round((1 - bytes.length / fileSize) * 100)) : 0;
+    outSize.hidden = false;
+    outSize.textContent = prettySize(bytes.length);
+    saved.hidden = cut < 1;
+    saved.textContent = cut >= 1 ? `Cut down by ${cut}%` : '';
+    meter.hidden = cut < 1;
+    fill.style.width = `${cut}%`;
+    note.textContent = message;
+    save.hidden = false;
+    try {
+      canvas.hidden = false;
+      await drawPdfPreview(bytes, canvas);
+    } catch {
+      note.textContent = `${message} The preview could not be drawn, but the file is ready to save.`;
     }
-    return images;
-  }
-
-  async function build(images: Uint8Array[]) {
-    const pdf = await PDFDocument.create();
-    for (const bytes of images) {
-      const image = await pdf.embedJpg(bytes);
-      const page = pdf.addPage([image.width, image.height]);
-      page.drawImage(image, { x: 0, y: 0, width: image.width, height: image.height });
-    }
-    return pdf.save();
-  }
+    const target = Math.max(50, Number(aim.value) || 500) * 1024;
+    softWrap.hidden = !(offerSoft && bytes.length > target);
+    softNote.textContent =
+      'If a portal still says this is too big, a softer copy is smaller. The words will be harder to read.';
+    status.textContent = 'Ready to download.';
+  };
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const file = input.files?.[0];
-    if (!file) return;
-    const target = Math.max(50, Number(aim.value) || 200) * 1024;
+    if (!source) {
+      status.textContent = 'Add a PDF first.';
+      return;
+    }
+    const target = Math.max(50, Number(aim.value) || 500) * 1024;
     button.disabled = true;
-    result.hidden = true;
-    status.textContent = 'Opening the PDF…';
+    soften.disabled = true;
+    status.textContent = 'Making the pictures smaller, and leaving the words alone…';
     try {
-      let scale = 1.15;
-      let quality = 0.72;
-      let bytes = await build(await pagesToJpegs(file, scale, quality));
-      for (let attempt = 0; attempt < 4 && bytes.length > target; attempt++) {
-        status.textContent = 'Still a bit big. Trying a smaller copy…';
-        scale *= 0.78;
-        quality = Math.max(0.42, quality - 0.08);
-        bytes = await build(await pagesToJpegs(file, scale, quality));
-      }
-      ready = bytes;
-      const cut = file.size > 0 ? Math.max(0, Math.round((1 - bytes.length / file.size) * 100)) : 0;
-      outSize.textContent = prettySize(bytes.length);
-      saved.hidden = cut < 1;
-      saved.textContent = cut >= 1 ? `Cut down by ${cut}%` : '';
-      meter.hidden = cut < 1;
-      fill.style.width = `${cut}%`;
-      note.textContent =
-        bytes.length <= target
-          ? `Under your aim. The original was ${prettySize(file.size)}.`
-          : `That was as small as this gentler copy would go. The original was ${prettySize(file.size)}.`;
-      result.hidden = false;
-      status.textContent = 'Ready to download.';
+      const result = await shrinkPdfSharp(source, target);
+      const smaller = result.bytes.length < fileSize;
+      const message = !smaller
+        ? 'The words stayed sharp. This file was already about as small as it can be.'
+        : result.kind === 'scan'
+          ? 'This looks like a photo of pages, so the letters are part of the picture. Check the preview before you save.'
+          : result.images
+            ? 'The words stayed sharp. The pictures were made smaller.'
+            : 'The words stayed sharp, and the file is a little smaller.';
+      await showResult(result.bytes, message, result.kind !== 'soft');
     } catch (error) {
       status.textContent =
         error instanceof Error && error.message === 'long'
-          ? 'This one has more than 20 pages. Try a shorter PDF.'
+          ? 'This one has more than 20 pages for a softer copy. The sharp shrink can still try a normal PDF.'
           : 'That PDF could not be opened. A locked file needs its password first.';
     }
     button.disabled = false;
+    soften.disabled = false;
+  });
+
+  soften.addEventListener('click', async () => {
+    if (!source) return;
+    const target = Math.max(50, Number(aim.value) || 500) * 1024;
+    button.disabled = true;
+    soften.disabled = true;
+    status.textContent = 'Making a softer copy. The words will be less crisp.';
+    try {
+      const result = await shrinkPdfSoft(source, target, (page, total) => {
+        status.textContent = `Softer copy, page ${page} of ${total}…`;
+      });
+      await showResult(
+        result.bytes,
+        'This copy is smaller because each page is now a picture. Check that you can still read it.',
+        false,
+      );
+    } catch (error) {
+      status.textContent =
+        error instanceof Error && error.message === 'long'
+          ? 'A softer copy works up to 20 pages. Try a shorter PDF.'
+          : 'That PDF could not be opened. A locked file needs its password first.';
+    }
+    button.disabled = false;
+    soften.disabled = false;
   });
 
   save.addEventListener('click', () => {
-    if (ready) download(ready, 'smaller.pdf', 'application/pdf');
+    if (ready) download(ready, fileName.replace(/\.pdf$/i, '') + '-smaller.pdf', 'application/pdf');
   });
 </script>

@@ -1,45 +1,18 @@
 ---
-import '../styles/global.css';
-import '../styles/toolpage.css';
-import SiteHeader from '../components/SiteHeader.astro';
-import SiteFooter from '../components/SiteFooter.astro';
+import Frame from './Frame.astro';
 
 interface Props {
   title: string;
+  headline: string;
   description: string;
-  place?: string;
-  placeHref?: string;
+  path: string;
 }
 
-const { title, description, place, placeHref } = Astro.props;
+const { title, headline, description, path } = Astro.props;
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#f3f6f7" />
-    <meta name="description" content={description} />
-    <link rel="icon" href="/favicon/favicon-32x32.png" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/favicon/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400..700&display=swap"
-      rel="stylesheet"
-    />
-    <title>{title}</title>
-  </head>
-  <body>
-    <SiteHeader />
-    <main class="column toolmain">
-      {place && placeHref && <a class="place" href={placeHref}>{place}</a>}
-      <h1>{title}</h1>
-      <p class="quiet">{description}</p>
-      <slot />
-    </main>
-    <SiteFooter />
-  </body>
-</html>
+<Frame title={title} description={description} path={path}>
+  <h1>{headline}</h1>
+  <p class="quiet">{description}</p>
+  <slot />
+</Frame>

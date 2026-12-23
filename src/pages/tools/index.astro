@@ -1,23 +1,12 @@
 ---
 import Tool from '../../layouts/Tool.astro';
+import ToolDesk from '../../components/ToolDesk.astro';
 import '../../styles/home.css';
-import { studentTools } from '../../data/tools';
 ---
 
 <Tool
   title="Tools"
-  description="Ten jobs for college. Each one runs on this phone, so the file stays with you."
+  description="For the form, and for class. Each one runs on this phone, so the file stays with you."
 >
-  <ul class="desk-list">
-    {
-      studentTools.map((tool) => (
-        <li>
-          <a href={tool.href}>
-            <span class="job-name">{tool.name}</span>
-            <span class="job-line">{tool.line}</span>
-          </a>
-        </li>
-      ))
-    }
-  </ul>
+  <ToolDesk />
 </Tool>

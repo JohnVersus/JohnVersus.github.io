@@ -3,8 +3,10 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
+  place="Marks and writing"
+  placeHref="/tools#marks"
   title="Make a citation"
-  description="Fill in what you know about a book or a webpage. You'll get a tidy APA line and an MLA line to copy."
+  description="Fill in a book or a webpage. The APA line and the MLA line appear while you type."
 >
   <form class="panel" id="cite-form">
     <div class="row">
@@ -38,15 +40,13 @@ import Tool from '../../layouts/Tool.astro';
         <input id="link" type="url" placeholder="https://" />
       </label>
     </div>
-    <div class="row stack-top">
-      <button type="submit">Write the citations</button>
-    </div>
     <div class="result" id="cite-out" hidden>
       <p class="note">APA</p>
       <p class="cite-line" id="apa"></p>
+      <button type="button" class="ghost" id="copy-apa">Copy APA</button>
       <p class="note">MLA</p>
       <p class="cite-line" id="mla"></p>
-      <button type="button" class="ghost" id="copy">Copy both</button>
+      <button type="button" class="ghost" id="copy-mla">Copy MLA</button>
     </div>
   </form>
 </Tool>
@@ -62,12 +62,16 @@ import Tool from '../../layouts/Tool.astro';
     return `${last}, ${initials}`;
   };
 
-  document.querySelector('#cite-form')!.addEventListener('submit', (event) => {
-    event.preventDefault();
+  const write = () => {
+    const title = value('#title');
+    const out = document.querySelector<HTMLDivElement>('#cite-out')!;
+    if (!title) {
+      out.hidden = true;
+      return;
+    }
     const kind = value('#kind');
     const author = value('#author') || 'Unknown author';
     const year = value('#year') || 'n.d.';
-    const title = value('#title');
     const source = value('#source');
     const link = value('#link');
     const apaAuthor = apaName(author);
@@ -81,12 +85,25 @@ import Tool from '../../layouts/Tool.astro';
         : `${author}. "${title}." ${source || 'Website'}, ${year}${link ? `, ${link}` : ''}.`;
     document.querySelector('#apa')!.textContent = apa.replace(/\s+/g, ' ').trim();
     document.querySelector('#mla')!.textContent = mla.replace(/\s+/g, ' ').trim();
-    document.querySelector<HTMLDivElement>('#cite-out')!.hidden = false;
+    out.hidden = false;
+  };
+
+  document.querySelector('#cite-form')!.addEventListener('input', write);
+  document.querySelector('#cite-form')!.addEventListener('submit', (event) => {
+    event.preventDefault();
+    write();
   });
 
-  document.querySelector('#copy')!.addEventListener('click', async () => {
-    const text = `APA: ${document.querySelector('#apa')!.textContent}\nMLA: ${document.querySelector('#mla')!.textContent}`;
-    await navigator.clipboard.writeText(text);
-    document.querySelector('#copy')!.textContent = 'Copied';
-  });
+  const copy = (id: string, buttonId: string, label: string) => {
+    document.querySelector(buttonId)!.addEventListener('click', async () => {
+      const button = document.querySelector(buttonId)!;
+      await navigator.clipboard.writeText(document.querySelector(id)!.textContent || '');
+      button.textContent = 'Copied';
+      window.setTimeout(() => {
+        button.textContent = label;
+      }, 1200);
+    });
+  };
+  copy('#apa', '#copy-apa', 'Copy APA');
+  copy('#mla', '#copy-mla', 'Copy MLA');
 </script>

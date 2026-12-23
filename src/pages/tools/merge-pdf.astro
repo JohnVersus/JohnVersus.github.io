@@ -3,8 +3,10 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
+  place="For the form"
+  placeHref="/tools#form"
   title="Join PDFs"
-  description="Choose a few PDFs and put them into one file, in the order you want. Locked PDFs cannot be opened here."
+  description="Drop a few PDFs, drag them into the order you want, and join them into one file. A locked PDF needs its password first."
 >
   <form class="panel" id="merge-form">
     <label class="filebtn">
@@ -13,26 +15,30 @@ import Tool from '../../layouts/Tool.astro';
     </label>
     <div class="list" id="pdf-list"></div>
     <button type="submit" id="merge" disabled>Join into one PDF</button>
-    <p class="status" id="merge-status"></p>
+    <p class="status" id="merge-status" aria-live="polite">Drop PDFs on this box. Two files are enough to join.</p>
   </form>
 </Tool>
 
 <script>
   import { PDFDocument } from 'pdf-lib';
-  import { download } from '../../scripts/files';
+  import { download, prettySize } from '../../scripts/files';
+  import { acceptDrop } from '../../scripts/drop';
 
+  const form = document.querySelector<HTMLFormElement>('#merge-form')!;
   const input = document.querySelector<HTMLInputElement>('#pdfs')!;
   const list = document.querySelector<HTMLDivElement>('#pdf-list')!;
   const button = document.querySelector<HTMLButtonElement>('#merge')!;
   const status = document.querySelector('#merge-status')!;
   let files: File[] = [];
+  let dragIndex = -1;
 
   const paint = () => {
     list.replaceChildren();
     files.forEach((file, index) => {
       const row = document.createElement('div');
+      row.draggable = true;
       const name = document.createElement('span');
-      name.textContent = file.name;
+      name.textContent = `${file.name} (${prettySize(file.size)})`;
       const controls = document.createElement('span');
       const up = document.createElement('button');
       up.type = 'button';
@@ -52,21 +58,52 @@ import Tool from '../../layouts/Tool.astro';
         [files[index + 1], files[index]] = [files[index], files[index + 1]];
         paint();
       });
-      controls.append(up, down);
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'ghost';
+      remove.textContent = 'Remove';
+      remove.addEventListener('click', () => {
+        files.splice(index, 1);
+        paint();
+      });
+      controls.append(up, down, remove);
       row.append(name, controls);
+      row.addEventListener('dragstart', () => {
+        dragIndex = index;
+      });
+      row.addEventListener('dragover', (event) => event.preventDefault());
+      row.addEventListener('drop', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (dragIndex < 0 || dragIndex === index) return;
+        const [item] = files.splice(dragIndex, 1);
+        files.splice(index, 0, item);
+        dragIndex = -1;
+        paint();
+      });
       list.append(row);
     });
     button.disabled = files.length < 2;
+    if (files.length) status.textContent = `${files.length} ${files.length === 1 ? 'file' : 'files'}. Drag a row, or use Up and Down.`;
+  };
+
+  const add = (incoming: File[]) => {
+    const pdfs = incoming.filter((file) => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'));
+    if (!pdfs.length) {
+      status.textContent = 'Those were not PDFs.';
+      return;
+    }
+    files = [...files, ...pdfs];
+    paint();
   };
 
   input.addEventListener('change', () => {
-    files = [...files, ...Array.from(input.files || [])];
+    add(Array.from(input.files || []));
     input.value = '';
-    status.textContent = '';
-    paint();
   });
+  acceptDrop(form, add);
 
-  document.querySelector('#merge-form')!.addEventListener('submit', async (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
     button.disabled = true;
     status.textContent = 'Joining the pages…';

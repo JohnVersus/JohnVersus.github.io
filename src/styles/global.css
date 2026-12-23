@@ -267,8 +267,33 @@ textarea {
 
 .preview {
   width: min(100%, 16rem);
-  margin: 0.35rem 0 0.85rem;
+  margin: 0.7rem 0 0.85rem;
   background: #e6eef1;
+}
+
+.saved {
+  margin: 0.55rem 0 0;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.meter {
+  height: 8px;
+  margin-top: 0.55rem;
+  background: var(--line);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--stamp);
+}
+
+.panel.is-over {
+  background: #f4fbfa;
+  outline: 2px dashed var(--stamp);
+  outline-offset: -10px;
 }
 
 @media (max-width: 560px) {

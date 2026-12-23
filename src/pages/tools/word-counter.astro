@@ -3,6 +3,8 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
+  place="Marks and writing"
+  placeHref="/tools#marks"
   title="Word counter"
   description="Paste an essay, a caption, or some notes. The counts update as you type, and nothing is sent away."
 >
@@ -13,9 +15,11 @@ import Tool from '../../layouts/Tool.astro';
     </label>
     <div class="stats">
       <div class="stat"><span>Words</span><strong id="words">0</strong></div>
+      <div class="stat"><span>Sentences</span><strong id="sentences">0</strong></div>
       <div class="stat"><span>Characters</span><strong id="chars">0</strong></div>
       <div class="stat"><span>Without spaces</span><strong id="nospace">0</strong></div>
       <div class="stat"><span>Reading time</span><strong id="time">0 min</strong></div>
+      <div class="stat"><span>Speaking time</span><strong id="speak">0 min</strong></div>
     </div>
   </div>
 </Tool>
@@ -23,18 +27,27 @@ import Tool from '../../layouts/Tool.astro';
 <script>
   const box = document.querySelector<HTMLTextAreaElement>('#writing')!;
   const words = document.querySelector('#words')!;
+  const sentences = document.querySelector('#sentences')!;
   const chars = document.querySelector('#chars')!;
   const nospace = document.querySelector('#nospace')!;
   const time = document.querySelector('#time')!;
+  const speak = document.querySelector('#speak')!;
+
+  const minutes = (count: number, pace: number) => {
+    if (!count) return '0 min';
+    return `${Math.max(1, Math.round(count / pace))} min`;
+  };
 
   const paint = () => {
     const text = box.value;
     const count = text.trim() ? text.trim().split(/\s+/).length : 0;
+    const sentenceCount = text.trim() ? (text.match(/[^.!?]+[.!?]+/g) || (count ? [''] : [])).length : 0;
     words.textContent = String(count);
+    sentences.textContent = String(sentenceCount);
     chars.textContent = String(text.length);
     nospace.textContent = String(text.replace(/\s/g, '').length);
-    const minutes = Math.max(count ? 1 : 0, Math.round(count / 200));
-    time.textContent = count ? `${minutes} min` : '0 min';
+    time.textContent = minutes(count, 200);
+    speak.textContent = minutes(count, 130);
   };
 
   box.addEventListener('input', paint);

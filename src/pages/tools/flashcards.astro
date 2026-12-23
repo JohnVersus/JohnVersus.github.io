@@ -3,8 +3,10 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
+  place="Study"
+  placeHref="/tools#study"
   title="Flashcards"
-  description="Write a prompt and an answer. Flip through them while you study. The cards stay in this browser on this device."
+  description="Write a prompt and an answer. Flip the card, then mark whether you know it. The cards stay on this device."
 >
   <form class="panel" id="card-form">
     <label class="field">
@@ -21,6 +23,10 @@ import Tool from '../../layouts/Tool.astro';
     <div class="result">
       <button type="button" class="flip" id="flip">Add a card to begin</button>
       <div class="row stack-top">
+        <button type="button" id="know">I know this</button>
+        <button type="button" class="ghost" id="again">Still learning</button>
+      </div>
+      <div class="row stack-top">
         <button type="button" class="ghost" id="prev">Previous</button>
         <button type="button" class="ghost" id="next">Next</button>
         <button type="button" class="ghost" id="remove">Remove this card</button>
@@ -31,7 +37,7 @@ import Tool from '../../layouts/Tool.astro';
 </Tool>
 
 <script>
-  type Card = { front: string; back: string };
+  type Card = { front: string; back: string; known?: boolean };
   const key = 'johnversus-flashcards';
   const read = (): Card[] => {
     try {
@@ -54,10 +60,19 @@ import Tool from '../../layouts/Tool.astro';
       count.textContent = 'No cards yet.';
       return;
     }
-    const card = cards[index] || cards[0];
     index = Math.min(index, cards.length - 1);
+    const card = cards[index] || cards[0];
     flip.textContent = showingBack ? card.back : card.front;
-    count.textContent = `Card ${index + 1} of ${cards.length}. Tap the card to flip it.`;
+    const known = cards.filter((item) => item.known).length;
+    const side = showingBack ? 'This is the answer.' : 'This is the question.';
+    count.textContent = `${side} Card ${index + 1} of ${cards.length}. You know ${known}.`;
+  };
+
+  const advance = () => {
+    if (!cards.length) return;
+    index = (index + 1) % cards.length;
+    showingBack = false;
+    paint();
   };
 
   document.querySelector('#card-form')!.addEventListener('submit', (event) => {
@@ -90,6 +105,18 @@ import Tool from '../../layouts/Tool.astro';
     index = (index + 1) % cards.length;
     showingBack = false;
     paint();
+  });
+
+  document.querySelector('#know')!.addEventListener('click', () => {
+    if (!cards.length) return;
+    cards[index].known = true;
+    advance();
+  });
+
+  document.querySelector('#again')!.addEventListener('click', () => {
+    if (!cards.length) return;
+    cards[index].known = false;
+    advance();
   });
 
   document.querySelector('#remove')!.addEventListener('click', () => {

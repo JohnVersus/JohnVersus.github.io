@@ -3,6 +3,8 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
+  place="Marks and writing"
+  placeHref="/tools#marks"
   title="GPA calculator"
   description="Add each course, its credits, and the letter you earned. The page uses the usual grade points for that college. Colleges do change their letters sometimes, so treat this as a guide."
 >
@@ -125,12 +127,15 @@ import Tool from '../../layouts/Tool.astro';
     credits.min = '0';
     credits.step = '0.5';
     credits.placeholder = 'Credits';
-    credits.value = '3';
+    credits.value = '';
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'ghost';
     remove.textContent = 'Remove';
-    remove.addEventListener('click', () => row.remove());
+    remove.addEventListener('click', () => {
+      row.remove();
+      courses.dispatchEvent(new Event('input'));
+    });
     row.append(grade, credits, remove);
     courses.append(row);
   };
@@ -143,12 +148,7 @@ import Tool from '../../layouts/Tool.astro';
     addCourse();
   };
 
-  college.addEventListener('change', refreshGrades);
-  document.querySelector('#add-course')!.addEventListener('click', addCourse);
-  refreshGrades();
-
-  document.querySelector('#gpa-form')!.addEventListener('submit', (event) => {
-    event.preventDefault();
+  const paintGpa = () => {
     let points = 0;
     let credits = 0;
     courses.querySelectorAll<HTMLDivElement>('.course').forEach((row) => {
@@ -159,17 +159,37 @@ import Tool from '../../layouts/Tool.astro';
       points += credit * gradePoint;
     });
     const out = document.querySelector<HTMLDivElement>('#gpa-out')!;
+    const number = document.querySelector('#gpa-number')!;
+    const extra = document.querySelector('#gpa-extra')!;
+    out.hidden = false;
     if (!credits) {
-      out.hidden = false;
-      document.querySelector('#gpa-number')!.textContent = '—';
-      document.querySelector('#gpa-extra')!.textContent = 'Add the credits for at least one course.';
+      number.textContent = '—';
+      extra.textContent = 'Add the credits for a course and the GPA appears here.';
       return;
     }
     const gpa = points / credits;
-    document.querySelector('#gpa-number')!.textContent = gpa.toFixed(2);
-    const extra = colleges[college.value as Key];
-    document.querySelector('#gpa-extra')!.textContent =
-      'percent' in extra ? `About ${Math.round(gpa * 10)} percent, using GPA times 10.` : `${credits} credits counted.`;
-    out.hidden = false;
+    number.textContent = gpa.toFixed(2);
+    const collegeInfo = colleges[college.value as Key];
+    extra.textContent =
+      'percent' in collegeInfo
+        ? `About ${Math.round(gpa * 10)} percent, using GPA times 10. ${credits} credits counted.`
+        : `${credits} credits counted.`;
+  };
+
+  college.addEventListener('change', () => {
+    refreshGrades();
+    paintGpa();
   });
+  courses.addEventListener('input', paintGpa);
+  courses.addEventListener('change', paintGpa);
+  document.querySelector('#add-course')!.addEventListener('click', () => {
+    addCourse();
+    paintGpa();
+  });
+  document.querySelector('#gpa-form')!.addEventListener('submit', (event) => {
+    event.preventDefault();
+    paintGpa();
+  });
+  refreshGrades();
+  paintGpa();
 </script>

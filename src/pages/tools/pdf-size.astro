@@ -3,8 +3,10 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
+  place="For the form"
+  placeHref="/tools#form"
   title="Shrink a PDF"
-  description="This makes a simpler copy by turning each page into a picture. Text will look a little softer. It works best on a PDF of a few pages, up to 20."
+  description="Drop a PDF and aim for a size. You can watch each page, then save the smaller copy. Text looks a little softer. It works best up to 20 pages."
 >
   <form class="panel" id="shrink-form">
     <div class="row">
@@ -24,22 +26,59 @@ import Tool from '../../layouts/Tool.astro';
       <button type="button" class="ghost" data-kb="500">500 KB</button>
       <button type="button" class="ghost" data-kb="1000">1 MB</button>
     </div>
-    <p class="status" id="shrink-status">The original file stays on your device.</p>
+    <p class="status" id="shrink-status" aria-live="polite">Drop a PDF on this box. The original stays on your device.</p>
+    <div class="result" id="shrink-result" hidden>
+      <p class="big" id="shrink-size"></p>
+      <p class="saved" id="shrink-saved" hidden></p>
+      <div class="meter" id="shrink-meter" hidden><span id="shrink-fill"></span></div>
+      <p class="note" id="shrink-note"></p>
+      <button type="button" id="shrink-save">Download PDF</button>
+    </div>
   </form>
 </Tool>
 
 <script>
   import { PDFDocument } from 'pdf-lib';
   import { download, prettySize } from '../../scripts/files';
+  import { acceptDrop } from '../../scripts/drop';
 
+  const form = document.querySelector<HTMLFormElement>('#shrink-form')!;
+  const input = document.querySelector<HTMLInputElement>('#pdf')!;
   const aim = document.querySelector<HTMLInputElement>('#aim')!;
   const status = document.querySelector('#shrink-status')!;
   const button = document.querySelector<HTMLButtonElement>('#shrink')!;
+  const result = document.querySelector<HTMLDivElement>('#shrink-result')!;
+  const outSize = document.querySelector('#shrink-size')!;
+  const saved = document.querySelector<HTMLParagraphElement>('#shrink-saved')!;
+  const meter = document.querySelector<HTMLElement>('#shrink-meter')!;
+  const fill = document.querySelector<HTMLElement>('#shrink-fill')!;
+  const note = document.querySelector('#shrink-note')!;
+  const save = document.querySelector<HTMLButtonElement>('#shrink-save')!;
+  let ready: Uint8Array | null = null;
 
   document.querySelectorAll<HTMLButtonElement>('[data-kb]').forEach((item) => {
     item.addEventListener('click', () => {
       aim.value = item.dataset.kb || '200';
+      item.parentElement?.querySelectorAll('button').forEach((button) => {
+        button.setAttribute('aria-pressed', button === item ? 'true' : 'false');
+      });
     });
+  });
+
+  const take = (file: File) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    status.textContent = `${file.name} is ${prettySize(file.size)}. Choose a size, then make the copy.`;
+  };
+
+  input.addEventListener('change', () => {
+    const file = input.files?.[0];
+    if (file) take(file);
+  });
+  acceptDrop(form, (files) => {
+    const file = files.find((item) => item.type === 'application/pdf' || item.name.toLowerCase().endsWith('.pdf')) || files[0];
+    if (file) take(file);
   });
 
   async function pagesToJpegs(file: File, scale: number, quality: number) {
@@ -50,6 +89,7 @@ import Tool from '../../layouts/Tool.astro';
     if (doc.numPages > 20) throw new Error('long');
     const images: Uint8Array[] = [];
     for (let number = 1; number <= doc.numPages; number++) {
+      status.textContent = `Page ${number} of ${doc.numPages}…`;
       const page = await doc.getPage(number);
       const view = page.getViewport({ scale });
       const canvas = document.createElement('canvas');
@@ -75,27 +115,37 @@ import Tool from '../../layouts/Tool.astro';
     return pdf.save();
   }
 
-  document.querySelector('#shrink-form')!.addEventListener('submit', async (event) => {
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const file = document.querySelector<HTMLInputElement>('#pdf')!.files?.[0];
+    const file = input.files?.[0];
     if (!file) return;
     const target = Math.max(50, Number(aim.value) || 200) * 1024;
     button.disabled = true;
-    status.textContent = 'Making a simpler copy. A longer PDF can take a quiet minute.';
+    result.hidden = true;
+    status.textContent = 'Opening the PDF…';
     try {
       let scale = 1.15;
       let quality = 0.72;
       let bytes = await build(await pagesToJpegs(file, scale, quality));
       for (let attempt = 0; attempt < 4 && bytes.length > target; attempt++) {
+        status.textContent = 'Still a bit big. Trying a smaller copy…';
         scale *= 0.78;
         quality = Math.max(0.42, quality - 0.08);
         bytes = await build(await pagesToJpegs(file, scale, quality));
       }
-      download(bytes, 'smaller.pdf', 'application/pdf');
-      status.textContent =
+      ready = bytes;
+      const cut = file.size > 0 ? Math.max(0, Math.round((1 - bytes.length / file.size) * 100)) : 0;
+      outSize.textContent = prettySize(bytes.length);
+      saved.hidden = cut < 1;
+      saved.textContent = cut >= 1 ? `Cut down by ${cut}%` : '';
+      meter.hidden = cut < 1;
+      fill.style.width = `${cut}%`;
+      note.textContent =
         bytes.length <= target
-          ? `The new copy is ${prettySize(bytes.length)}, under your aim. The original was ${prettySize(file.size)}.`
-          : `The new copy is ${prettySize(bytes.length)}. That was as small as this gentler copy would go.`;
+          ? `Under your aim. The original was ${prettySize(file.size)}.`
+          : `That was as small as this gentler copy would go. The original was ${prettySize(file.size)}.`;
+      result.hidden = false;
+      status.textContent = 'Ready to download.';
     } catch (error) {
       status.textContent =
         error instanceof Error && error.message === 'long'
@@ -103,5 +153,9 @@ import Tool from '../../layouts/Tool.astro';
           : 'That PDF could not be opened. A locked file needs its password first.';
     }
     button.disabled = false;
+  });
+
+  save.addEventListener('click', () => {
+    if (ready) download(ready, 'smaller.pdf', 'application/pdf');
   });
 </script>

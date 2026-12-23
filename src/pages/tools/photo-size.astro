@@ -3,8 +3,10 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
+  place="For the form"
+  placeHref="/tools#form"
   title="Shrink a photo"
-  description="Choose a picture and a size. The page makes a smaller copy you can download. Handy for college forms that ask for 50KB or 100KB."
+  description="Drop a picture and pick the size the form wants. You’ll see the smaller copy before you save it."
 >
   <form class="panel" id="photo-form">
     <div class="row">
@@ -24,9 +26,11 @@ import Tool from '../../layouts/Tool.astro';
       <button type="button" class="ghost" data-kb="100">100 KB</button>
       <button type="button" class="ghost" data-kb="200">200 KB</button>
     </div>
-    <p class="status" id="status">A normal photo works best. If a phone picture will not open, save it as a regular photo first.</p>
+    <p class="status" id="status" aria-live="polite">Drop a photo on this box, or choose one. A normal photo works best.</p>
     <div class="result" id="result" hidden>
       <p class="big" id="out-size"></p>
+      <p class="saved" id="saved" hidden></p>
+      <div class="meter" hidden><span id="meter-fill"></span></div>
       <img class="preview" id="out-preview" alt="The smaller photo" />
       <p class="note" id="out-note"></p>
       <button type="button" id="save">Download photo</button>
@@ -35,52 +39,7 @@ import Tool from '../../layouts/Tool.astro';
 </Tool>
 
 <script>
-  import { download, prettySize } from '../../scripts/files';
-  import { bindSizePresets, fitPhoto } from '../../scripts/photo';
+  import { bindPhotoForm } from '../../scripts/photo';
 
-  const form = document.querySelector<HTMLFormElement>('#photo-form')!;
-  const fileInput = document.querySelector<HTMLInputElement>('#photo')!;
-  const targetInput = document.querySelector<HTMLInputElement>('#target')!;
-  const status = document.querySelector<HTMLParagraphElement>('#status')!;
-  const result = document.querySelector<HTMLDivElement>('#result')!;
-  const outSize = document.querySelector<HTMLParagraphElement>('#out-size')!;
-  const outNote = document.querySelector<HTMLParagraphElement>('#out-note')!;
-  const preview = document.querySelector<HTMLImageElement>('#out-preview')!;
-  const save = document.querySelector<HTMLButtonElement>('#save')!;
-  let ready: Blob | null = null;
-  let previewUrl = '';
-
-  bindSizePresets(form, targetInput);
-  fileInput.addEventListener('change', () => {
-    const file = fileInput.files?.[0];
-    if (file) status.textContent = file.name;
-  });
-
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const file = fileInput.files?.[0];
-    if (!file) return;
-    const target = Math.max(10, Number(targetInput.value) || 50) * 1024;
-    status.textContent = 'Making a smaller copy…';
-    result.hidden = true;
-    try {
-      ready = await fitPhoto(file, target);
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      previewUrl = URL.createObjectURL(ready);
-      preview.src = previewUrl;
-      outSize.textContent = prettySize(ready.size);
-      outNote.textContent =
-        ready.size <= target
-          ? `It fits under ${prettySize(target)}. The original was ${prettySize(file.size)}.`
-          : `This is as small as it would go. The original was ${prettySize(file.size)}.`;
-      result.hidden = false;
-      status.textContent = 'Ready to download.';
-    } catch {
-      status.textContent = 'That picture could not be opened. Try saving it as a regular photo first.';
-    }
-  });
-
-  save.addEventListener('click', () => {
-    if (ready) download(ready, 'smaller-photo.jpg');
-  });
+  bindPhotoForm();
 </script>

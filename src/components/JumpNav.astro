@@ -1,0 +1,11 @@
+---
+import { toolGroups } from '../data/tools';
+---
+
+<nav class="jumps" aria-label="Groups">
+  {
+    toolGroups.map((group) => (
+      <a href={`#${group.id}`}>{group.title}</a>
+    ))
+  }
+</nav>

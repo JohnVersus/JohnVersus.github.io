@@ -26,6 +26,23 @@
   font-size: 1.12rem;
 }
 
+.jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem 1.15rem;
+  margin-top: 1.15rem;
+}
+
+.jumps a {
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.jumps a:hover {
+  color: var(--stamp);
+}
+
 .desk-list {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -3,8 +3,10 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
+  place="Study"
+  placeHref="/tools#study"
   title="QR code"
-  description="Type a link or a short note. A code appears here, ready to save as a picture."
+  description="Type a link or a short note. The code appears as you type, ready to save."
 >
   <form class="panel" id="qr-form">
     <label class="field">
@@ -30,11 +32,29 @@ import Tool from '../../layouts/Tool.astro';
   const result = document.querySelector<HTMLDivElement>('#qr-result')!;
   const save = document.querySelector<HTMLButtonElement>('#qr-save')!;
 
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    await QRCode.toCanvas(canvas, input.value.trim(), { width: 560, margin: 1, color: { dark: '#1c2430', light: '#ffffff' } });
+  let pending = 0;
+  const draw = async () => {
+    const text = input.value.trim();
+    if (!text) {
+      result.hidden = true;
+      save.hidden = true;
+      return;
+    }
+    await QRCode.toCanvas(canvas, text, { width: 560, margin: 1, color: { dark: '#1c2430', light: '#ffffff' } });
     result.hidden = false;
     save.hidden = false;
+  };
+
+  input.addEventListener('input', () => {
+    window.clearTimeout(pending);
+    pending = window.setTimeout(() => {
+      void draw();
+    }, 150);
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    await draw();
   });
 
   save.addEventListener('click', () => {

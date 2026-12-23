@@ -1,6 +1,22 @@
+.place {
+  display: inline-block;
+  margin: 1.15rem 0 0;
+  color: var(--quiet);
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.place:hover {
+  color: var(--stamp);
+}
+
 .toolmain h1 {
   margin: 1.35rem 0 0;
   font-size: clamp(2rem, 6vw, 2.8rem);
+}
+
+.toolmain .place + h1 {
+  margin-top: 0.3rem;
 }
 
 .toolmain .quiet {
@@ -115,6 +131,61 @@
 .cite-line {
   margin: 0.25rem 0 0.9rem;
   font-size: 1.08rem;
+}
+
+.clockwrap {
+  position: relative;
+  width: min(100%, 16rem);
+  margin-top: 0.2rem;
+}
+
+.ring {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.ring-track,
+.ring-value {
+  fill: none;
+  stroke-width: 6;
+}
+
+.ring-track {
+  stroke: var(--line);
+}
+
+.ring-value {
+  stroke: var(--stamp);
+  transform: rotate(-90deg);
+  transform-origin: 60px 60px;
+}
+
+.clockwrap .big {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(2.6rem, 8vw, 3.5rem);
+}
+
+.who {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.mini {
+  width: 2.6rem;
+  height: 2.6rem;
+  object-fit: cover;
+  flex: none;
+  background: #e6eef1;
+}
+
+.list div[draggable='true'] {
+  cursor: grab;
 }
 
 canvas.qr {

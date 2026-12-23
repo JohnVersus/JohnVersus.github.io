@@ -3,17 +3,20 @@ import Tool from '../../layouts/Tool.astro';
 ---
 
 <Tool
+  place="For the form"
+  placeHref="/tools#form"
   title="Photos into a PDF"
-  description="Choose one or more pictures. They become a single PDF, one picture to a page."
+  description="Drop a few pictures. Put them in the order you want, then make one PDF, one picture to a page."
 >
   <form class="panel" id="pics-form">
     <label class="filebtn">
-      Choose photos
-      <input id="pics" type="file" accept="image/*" multiple required />
+      Add photos
+      <input id="pics" type="file" accept="image/*" multiple />
     </label>
-    <p class="status" id="pic-status">Nothing is uploaded. The PDF is made here.</p>
+    <div class="list" id="pic-list"></div>
+    <p class="status" id="pic-status" aria-live="polite">Drop photos on this box. The first one becomes page one.</p>
     <div class="row stack-top">
-      <button type="submit">Make the PDF</button>
+      <button type="submit" id="make-pdf" disabled>Make the PDF</button>
     </div>
   </form>
 </Tool>
@@ -21,10 +24,95 @@ import Tool from '../../layouts/Tool.astro';
 <script>
   import { PDFDocument } from 'pdf-lib';
   import { download } from '../../scripts/files';
+  import { acceptDrop } from '../../scripts/drop';
 
+  type Shot = { file: File; url: string };
   const form = document.querySelector<HTMLFormElement>('#pics-form')!;
   const input = document.querySelector<HTMLInputElement>('#pics')!;
+  const list = document.querySelector<HTMLDivElement>('#pic-list')!;
   const status = document.querySelector('#pic-status')!;
+  const button = document.querySelector<HTMLButtonElement>('#make-pdf')!;
+  let shots: Shot[] = [];
+  let dragIndex = -1;
+
+  const paint = () => {
+    list.replaceChildren();
+    shots.forEach((shot, index) => {
+      const row = document.createElement('div');
+      row.draggable = true;
+      const who = document.createElement('span');
+      who.className = 'who';
+      const img = document.createElement('img');
+      img.className = 'mini';
+      img.src = shot.url;
+      img.alt = '';
+      const name = document.createElement('span');
+      name.textContent = shot.file.name;
+      who.append(img, name);
+      const controls = document.createElement('span');
+      const up = document.createElement('button');
+      up.type = 'button';
+      up.className = 'ghost';
+      up.textContent = 'Up';
+      up.disabled = index === 0;
+      up.addEventListener('click', () => {
+        [shots[index - 1], shots[index]] = [shots[index], shots[index - 1]];
+        paint();
+      });
+      const down = document.createElement('button');
+      down.type = 'button';
+      down.className = 'ghost';
+      down.textContent = 'Down';
+      down.disabled = index === shots.length - 1;
+      down.addEventListener('click', () => {
+        [shots[index + 1], shots[index]] = [shots[index], shots[index + 1]];
+        paint();
+      });
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'ghost';
+      remove.textContent = 'Remove';
+      remove.addEventListener('click', () => {
+        URL.revokeObjectURL(shot.url);
+        shots.splice(index, 1);
+        paint();
+      });
+      controls.append(up, down, remove);
+      row.append(who, controls);
+      row.addEventListener('dragstart', () => {
+        dragIndex = index;
+      });
+      row.addEventListener('dragover', (event) => event.preventDefault());
+      row.addEventListener('drop', (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        if (dragIndex < 0 || dragIndex === index) return;
+        const [item] = shots.splice(dragIndex, 1);
+        shots.splice(index, 0, item);
+        dragIndex = -1;
+        paint();
+      });
+      list.append(row);
+    });
+    button.disabled = shots.length === 0;
+    if (shots.length) status.textContent = `${shots.length} ${shots.length === 1 ? 'photo' : 'photos'}. Drag a row, or use Up and Down.`;
+  };
+
+  const add = (files: File[]) => {
+    const images = files.filter((file) => file.type.startsWith('image/') || /\.(png|jpe?g|gif|webp|bmp)$/i.test(file.name));
+    if (!images.length) {
+      status.textContent = 'Those files were not photos.';
+      return;
+    }
+    shots = [...shots, ...images.map((file) => ({ file, url: URL.createObjectURL(file) }))];
+    paint();
+  };
+
+  input.addEventListener('change', () => {
+    add(Array.from(input.files || []));
+    input.value = '';
+  });
+  acceptDrop(form, add);
 
   async function asJpeg(file: File) {
     const bitmap = await createImageBitmap(file);
@@ -46,20 +134,21 @@ import Tool from '../../layouts/Tool.astro';
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const files = Array.from(input.files || []);
-    if (!files.length) return;
+    if (!shots.length) return;
+    button.disabled = true;
     status.textContent = 'Putting the photos together…';
     try {
       const pdf = await PDFDocument.create();
-      for (const file of files) {
-        const jpg = await pdf.embedJpg(await asJpeg(file));
+      for (const shot of shots) {
+        const jpg = await pdf.embedJpg(await asJpeg(shot.file));
         const page = pdf.addPage([jpg.width, jpg.height]);
         page.drawImage(jpg, { x: 0, y: 0, width: jpg.width, height: jpg.height });
       }
       download(await pdf.save(), 'photos.pdf', 'application/pdf');
-      status.textContent = `A PDF with ${files.length} ${files.length === 1 ? 'page' : 'pages'} is downloading.`;
+      status.textContent = `A PDF with ${shots.length} ${shots.length === 1 ? 'page' : 'pages'} is downloading.`;
     } catch {
       status.textContent = 'One of those pictures could not be used. Try a regular photo.';
     }
+    button.disabled = shots.length === 0;
   });
 </script>

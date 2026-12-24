@@ -1,0 +1,34 @@
+---
+interface Faq {
+  q: string;
+  a: string;
+}
+
+interface Props {
+  heading?: string;
+  paragraphs: string[];
+  faqs?: Faq[];
+}
+
+const { heading = 'Good to know', paragraphs, faqs = [] } = Astro.props;
+---
+
+<section class="guide">
+  <h2>{heading}</h2>
+  {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+  {
+    faqs.length > 0 && (
+      <>
+        <h2>Questions students ask</h2>
+        <div class="faqs">
+          {faqs.map((faq) => (
+            <details>
+              <summary>{faq.q}</summary>
+              <p>{faq.a}</p>
+            </details>
+          ))}
+        </div>
+      </>
+    )
+  }
+</section>

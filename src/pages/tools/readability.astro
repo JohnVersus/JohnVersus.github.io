@@ -1,12 +1,25 @@
 ---
 import Tool from '../../layouts/Tool.astro';
+import Guide from '../../components/Guide.astro';
+
+const faqs = [
+  {
+    q: 'What should an essay aim for?',
+    a: 'For most college readers, plain sentences that a 16-year-old can follow are easier to mark. If the age shown is much higher, a long sentence is usually the reason.',
+  },
+  {
+    q: 'Is the essay sent away?',
+    a: 'No. The check runs in this browser.',
+  },
+];
 ---
 
 <Tool
   title="Readability score and reading age — John Versus"
   headline="Readability"
-  description="Paste a passage. The side shows how easy it is to read, and roughly which age would find it comfortable. Nothing is uploaded."
+  description="Paste an essay and see how easy it is to read, with a rough age it suits. The check stays on your device."
   path="/tools/readability/"
+  faqs={faqs}
 >
   <div class="workspace stage-first">
     <div class="panel">
@@ -28,6 +41,13 @@ import Tool from '../../layouts/Tool.astro';
       </div>
     </aside>
   </div>
+  <Guide
+    paragraphs={[
+      'Paste a paragraph or a whole essay. You get a reading-ease score and a rough age the writing suits.',
+      'A lower age means shorter words and simpler sentences. It is a guide for the writing, not a mark for the ideas.',
+    ]}
+    faqs={faqs}
+  />
 </Tool>
 
 <script>

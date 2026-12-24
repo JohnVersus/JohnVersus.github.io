@@ -1,12 +1,29 @@
 ---
 import Tool from '../../layouts/Tool.astro';
+import Guide from '../../components/Guide.astro';
+
+const faqs = [
+  {
+    q: 'Can I put more than one photo on a page?',
+    a: 'This page puts one picture on each page, which is what most college uploads expect.',
+  },
+  {
+    q: 'Which order do the pages follow?',
+    a: 'The order you set is the order of the pages. Put the first page at the top.',
+  },
+  {
+    q: 'Are the photos uploaded?',
+    a: 'No. The PDF is made on your device.',
+  },
+];
 ---
 
 <Tool
   title="Turn photos into a PDF — John Versus"
   headline="Photos into a PDF"
-  description="Paste or drop pictures. Put them in the order you want, then make one PDF with one picture to a page. The line-up shows on the side."
+  description="Turn photos into one PDF for a college upload, one picture to a page. Set the order, then save. Nothing is uploaded."
   path="/tools/photos-to-pdf/"
+  faqs={faqs}
 >
   <div class="workspace">
     <form class="panel" id="pics-form">
@@ -28,6 +45,13 @@ import Tool from '../../layouts/Tool.astro';
       <p class="note" id="pic-note">Pictures you add will line up here.</p>
     </aside>
   </div>
+  <Guide
+    paragraphs={[
+      'When a portal wants scanned pages as one PDF, line the photos up here. Each picture becomes its own page.',
+      'Check the order on the side before you save. The photos never leave your device.',
+    ]}
+    faqs={faqs}
+  />
 </Tool>
 
 <script>

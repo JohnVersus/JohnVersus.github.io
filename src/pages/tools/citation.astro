@@ -1,12 +1,25 @@
 ---
 import Tool from '../../layouts/Tool.astro';
+import Guide from '../../components/Guide.astro';
+
+const faqs = [
+  {
+    q: 'Should I use APA or MLA?',
+    a: 'Use the one your teacher named. APA is common in science, and MLA is common in English and the humanities.',
+  },
+  {
+    q: 'Can I cite a journal article?',
+    a: 'The lines here are for a book or a webpage. A journal also needs the journal name, the volume, and the pages, so check your teacher’s sheet for that.',
+  },
+];
 ---
 
 <Tool
   title="APA and MLA citation maker — John Versus"
   headline="Make a citation"
-  description="Fill in a book or a webpage. The APA line and the MLA line appear on the side while you type, ready to copy."
+  description="Make an APA citation and an MLA citation for a book or a webpage. The lines appear while you type, ready to copy."
   path="/tools/citation/"
+  faqs={faqs}
 >
   <div class="workspace stage-first">
     <form class="panel" id="cite-form">
@@ -52,6 +65,13 @@ import Tool from '../../layouts/Tool.astro';
       <button type="button" class="ghost" id="copy-mla" disabled>Copy MLA</button>
     </aside>
   </div>
+  <Guide
+    paragraphs={[
+      'Type the author, the title, the year, and the page or the link. Both lines update as you go, so you can copy the one your assignment asks for.',
+      'This covers a book and a webpage. A journal article has a few more pieces than the form here holds.',
+    ]}
+    faqs={faqs}
+  />
 </Tool>
 
 <script>

@@ -1,12 +1,25 @@
 ---
 import Tool from '../../layouts/Tool.astro';
+import Guide from '../../components/Guide.astro';
+
+const faqs = [
+  {
+    q: 'Can I change the 25 minutes?',
+    a: 'The block is set for one chapter or one assignment. Start it when you are ready to sit with that one thing, then take the short break.',
+  },
+  {
+    q: 'Does it keep running if I leave the page?',
+    a: 'Leave this page open. If the phone sleeps, check the time when you come back.',
+  },
+];
 ---
 
 <Tool
   title="Study timer for one quiet block — John Versus"
   headline="Study timer"
-  description="Name one chapter or one assignment, then give it 25 quiet minutes. When the block ends, stand up for the short break. The count stays on this page."
+  description="Set aside 25 minutes for one chapter or one assignment, then take a short break. The timer stays on this page."
   path="/tools/study-timer/"
+  faqs={faqs}
 >
   <div class="workspace stage-first">
     <div class="panel">
@@ -43,6 +56,13 @@ import Tool from '../../layouts/Tool.astro';
       <p class="saved" id="rounds">No blocks finished today yet.</p>
     </aside>
   </div>
+  <Guide
+    paragraphs={[
+      'One quiet block is easier to start than a whole evening. Name the chapter or the assignment, then start.',
+      'When the block ends, stand up for the break before you begin another one.',
+    ]}
+    faqs={faqs}
+  />
 </Tool>
 
 <script>

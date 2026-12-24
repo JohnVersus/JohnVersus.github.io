@@ -1,12 +1,25 @@
 ---
 import Tool from '../../layouts/Tool.astro';
+import Guide from '../../components/Guide.astro';
+
+const faqs = [
+  {
+    q: 'Does this count words the way a teacher does?',
+    a: 'It counts words separated by spaces, which is the usual way. A hyphenated word counts as one.',
+  },
+  {
+    q: 'Is the essay uploaded?',
+    a: 'No. The counts happen on this page, and the writing stays with you.',
+  },
+];
 ---
 
 <Tool
   title="Word counter for essays — John Versus"
   headline="Word counter"
-  description="Paste an essay, a caption, or some notes. The counts on the side update as you type, and nothing is sent away."
+  description="Count words, sentences, and characters in an essay as you type or paste. See how long it takes to read and to say aloud. Nothing is sent away."
   path="/tools/word-counter/"
+  faqs={faqs}
 >
   <div class="workspace">
     <div class="panel">
@@ -27,6 +40,13 @@ import Tool from '../../layouts/Tool.astro';
       </div>
     </aside>
   </div>
+  <Guide
+    paragraphs={[
+      'Useful when a teacher asks for 500 words, or a form has a character limit. The counts update while you write.',
+      'The reading time is a rough guide, about the pace of silent reading. The speaking time is slower, for when you have to present it.',
+    ]}
+    faqs={faqs}
+  />
 </Tool>
 
 <script>

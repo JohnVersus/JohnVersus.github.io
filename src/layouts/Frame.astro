@@ -3,26 +3,92 @@ import '../styles/global.css';
 import '../styles/toolpage.css';
 import AppShell from '../components/AppShell.astro';
 
+interface Crumb {
+  name: string;
+  path: string;
+}
+
+interface Faq {
+  q: string;
+  a: string;
+}
+
 interface Props {
   title: string;
   description: string;
   path: string;
+  crumbs?: Crumb[];
+  faqs?: Faq[];
+  appName?: string;
+  noindex?: boolean;
 }
 
-const { title, description, path } = Astro.props;
-const canonical = new URL(path, 'https://johnversus.dev').href;
-const structured = {
-  '@context': 'https://schema.org',
-  '@type': 'WebPage',
-  name: title,
-  description,
-  url: canonical,
-  isPartOf: {
-    '@type': 'WebSite',
-    name: 'John Versus',
-    url: 'https://johnversus.dev/',
-  },
-};
+const { title, description, path, crumbs = [], faqs = [], appName, noindex = false } = Astro.props;
+const origin = 'https://johnversus.dev';
+const canonical = new URL(path, origin).href;
+const image = `${origin}/favicon/android-chrome-512x512.png`;
+
+const graph: Record<string, unknown>[] = [];
+
+if (!noindex) {
+  graph.push({
+    '@type': 'WebPage',
+    name: title,
+    description,
+    url: canonical,
+    inLanguage: 'en',
+    isPartOf: { '@type': 'WebSite', name: 'John Versus', url: `${origin}/` },
+  });
+
+  if (path === '/') {
+    graph.push({
+      '@type': 'WebSite',
+      name: 'John Versus',
+      url: `${origin}/`,
+      description,
+      inLanguage: 'en',
+    });
+  }
+
+  if (appName) {
+    graph.push({
+      '@type': 'WebApplication',
+      name: appName,
+      description,
+      url: canonical,
+      applicationCategory: 'EducationalApplication',
+      operatingSystem: 'Any',
+      browserRequirements: 'Requires a modern web browser. Files stay on the device.',
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+      isPartOf: { '@type': 'WebSite', name: 'John Versus', url: `${origin}/` },
+    });
+  }
+
+  if (crumbs.length > 1) {
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: crumbs.map((crumb, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: crumb.name,
+        item: new URL(crumb.path, origin).href,
+      })),
+    });
+  }
+
+  if (faqs.length > 0) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.q,
+        acceptedAnswer: { '@type': 'Answer', text: faq.a },
+      })),
+    });
+  }
+}
+
+const structured = { '@context': 'https://schema.org', '@graph': graph };
 ---
 
 <!doctype html>
@@ -34,7 +100,7 @@ const structured = {
     <meta name="theme-color" content="#f3f6f7" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta name="application-name" content="John Versus" />
     <link rel="icon" href="/favicon/favicon-32x32.png" sizes="32x32" />
     <link rel="icon" href="/favicon/favicon-16x16.png" sizes="16x16" />
@@ -48,13 +114,31 @@ const structured = {
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <script type="application/ld+json" set:html={JSON.stringify(structured)} />
+    <meta name="twitter:image" content={image} />
+    {graph.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(structured)} />}
   </head>
   <body>
     <AppShell>
+      {
+        crumbs.length > 1 && (
+          <nav class="crumbs" aria-label="Where you are">
+            {crumbs.map((crumb, index) => (
+              <span>
+                {index > 0 && <span aria-hidden="true"> / </span>}
+                {index < crumbs.length - 1 ? (
+                  <a href={crumb.path}>{crumb.name}</a>
+                ) : (
+                  <span aria-current="page">{crumb.name}</span>
+                )}
+              </span>
+            ))}
+          </nav>
+        )
+      }
       <slot />
     </AppShell>
   </body>

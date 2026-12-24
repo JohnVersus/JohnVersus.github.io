@@ -1,12 +1,25 @@
 ---
 import Tool from '../../layouts/Tool.astro';
+import Guide from '../../components/Guide.astro';
+
+const faqs = [
+  {
+    q: 'Will a picture in the middle stop the code from working?',
+    a: 'A small picture is fine. If your phone cannot read it, make the picture smaller or leave it out, then test again.',
+  },
+  {
+    q: 'Does the code expire?',
+    a: 'No. It holds the text you typed. If the link changes later, make a new code.',
+  },
+];
 ---
 
 <Tool
   title="QR code for a link, phone, email, or Wi-Fi — John Versus"
   headline="QR code"
-  description="A link, a short note, a phone number, an email, or a Wi-Fi login. Add a small picture in the middle if you like. It is made on this page."
+  description="Make a QR code for a link, a note, a phone number, an email, or a Wi-Fi login. Add a small picture in the middle and save it. Test it before you print."
   path="/tools/qr-code/"
+  faqs={faqs}
 >
   <div class="workspace stage-first">
     <form class="panel" id="qr-form">
@@ -101,6 +114,13 @@ import Tool from '../../layouts/Tool.astro';
       <button type="button" id="qr-save" hidden>Download picture</button>
     </aside>
   </div>
+  <Guide
+    paragraphs={[
+      'Use it for a form link, a phone number on a poster, or the hostel Wi-Fi.',
+      'Point your own phone at the code before you print it or hand it in. The code is made on this page.',
+    ]}
+    faqs={faqs}
+  />
 </Tool>
 
 <script>

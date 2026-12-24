@@ -1,13 +1,36 @@
 ---
 import Tool from '../../layouts/Tool.astro';
 import PhotoBench from '../../components/PhotoBench.astro';
+import Guide from '../../components/Guide.astro';
+
+const faqs = [
+  {
+    q: 'What size should I pick?',
+    a: 'Use the number written on the form. If it only says passport size, 50KB is a common limit, and 100KB is the next one students meet. Try 20KB or 30KB only when the form asks for it.',
+  },
+  {
+    q: 'Will the face still look clear?',
+    a: 'The page keeps the face as large as it can while staying under the size. Compare the smaller copy with the original before you save.',
+  },
+  {
+    q: 'Is the photo sent anywhere?',
+    a: 'No. The smaller copy is made in this browser, and the file stays on your phone.',
+  },
+];
 ---
 
 <Tool
   title="Shrink a photo to 50KB or 100KB — John Versus"
   headline="Shrink a photo"
-  description="Paste a picture, drop it, or choose one. Set the size the form wants, and compare the original with the smaller copy before you save."
+  description="Make a college form photo fit under 50KB, 100KB, or any size you type. Paste, drop, or choose a picture, and compare it before you save. It stays on your phone."
   path="/tools/photo-size/"
+  faqs={faqs}
 >
   <PhotoBench />
+  <Guide
+    paragraphs={[
+      'A college portal often refuses a photo that is too large. Type the limit from the form, usually 50KB or 100KB, and this page makes a smaller copy you can check beside the original.',
+    ]}
+    faqs={faqs}
+  />
 </Tool>

@@ -1,13 +1,26 @@
 ---
 import Tool from '../../layouts/Tool.astro';
 import { decks } from '../../data/decks';
+import Guide from '../../components/Guide.astro';
+
+const faqs = [
+  {
+    q: 'Will I lose my cards?',
+    a: 'They stay in this browser. Clearing the browser’s saved data removes them. They are not kept on an account.',
+  },
+  {
+    q: 'Can I open the same cards on another phone?',
+    a: 'Not yet. The cards live only in the browser where you made them.',
+  },
+];
 ---
 
 <Tool
   title="Flashcards for exam revision — John Versus"
   headline="Flashcards"
-  description="Start with a ready deck, or write your own. Tap the card to turn it over. Your cards and what you already know stay in this browser."
+  description="Revise with ready decks for mixed-up words and exam instructions, or add your own cards. They stay in this browser."
   path="/tools/flashcards/"
+  faqs={faqs}
 >
   <div class="workspace stage-first">
     <div class="panel">
@@ -50,6 +63,13 @@ import { decks } from '../../data/decks';
       </div>
     </aside>
   </div>
+  <Guide
+    paragraphs={[
+      'The ready decks are for words that are easy to mix up, and for short exam instructions. Add your own cards for the chapter you are in.',
+      'Tap a card to turn it over. What you already know stays in this browser, on this phone.',
+    ]}
+    faqs={faqs}
+  />
 </Tool>
 
 <script>

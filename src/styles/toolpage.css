@@ -368,12 +368,83 @@ button.cardface:hover {
   font-size: 1.3rem;
 }
 
+.crumbs {
+  margin: 0 0 0.75rem;
+  color: var(--quiet);
+  font-size: 0.95rem;
+}
+
+.crumbs a {
+  color: var(--stamp);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.guide {
+  max-width: 40rem;
+  margin-top: 2.4rem;
+}
+
+.guide h2 {
+  margin: 1.35rem 0 0.35rem;
+  font-size: 1.35rem;
+}
+
+.guide p {
+  margin: 0.45rem 0 0;
+}
+
+.guide details {
+  border-top: 1px solid var(--line);
+  padding: 0.6rem 0;
+}
+
+.guide details:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.guide summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.scales {
+  margin: 0.8rem 0 0;
+}
+
+.scales div {
+  display: grid;
+  grid-template-columns: 12.5rem 1fr;
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.scales strong {
+  font-weight: 700;
+}
+
+.also {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.also a {
+  font-weight: 700;
+  text-decoration: none;
+}
+
 @media (max-width: 980px) {
   .workspace,
   .desk-list,
   .stats,
   .course,
-  .pair {
+  .pair,
+  .scales div {
     grid-template-columns: 1fr;
   }
 }

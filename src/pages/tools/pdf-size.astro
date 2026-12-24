@@ -1,12 +1,29 @@
 ---
 import Tool from '../../layouts/Tool.astro';
+import Guide from '../../components/Guide.astro';
+
+const faqs = [
+  {
+    q: 'Will the writing turn blurry?',
+    a: 'The ordinary shrink makes the pictures smaller and leaves the words as words, so they stay sharp. Use the softer copy only if the file is still too big.',
+  },
+  {
+    q: 'What size should I aim for?',
+    a: 'Use the limit on the form. 500KB and 1MB are common. 200KB is for a strict portal, and 2MB is a looser one.',
+  },
+  {
+    q: 'Is the PDF uploaded?',
+    a: 'No. The smaller file is made on your device.',
+  },
+];
 ---
 
 <Tool
   title="Shrink a PDF and keep the words sharp — John Versus"
   headline="Shrink a PDF"
-  description="Paste or drop a PDF. The pictures get smaller and the words stay as words, so they do not turn into a blur. You can see the first page before you save."
+  description="Make a PDF smaller for a college upload without turning the writing into a blur. Aim for 200KB, 500KB, 1MB, or 2MB, and read the first page before you save."
   path="/tools/pdf-size/"
+  faqs={faqs}
 >
   <div class="workspace">
     <form class="panel" id="shrink-form">
@@ -46,6 +63,13 @@ import Tool from '../../layouts/Tool.astro';
       <button type="button" id="shrink-save" hidden>Download PDF</button>
     </aside>
   </div>
+  <Guide
+    paragraphs={[
+      'A portal often stops at 1MB, sometimes at 500KB or 200KB. This page shrinks the pictures inside the PDF and leaves the words as words, so a marksheet stays readable.',
+      'Look at the first page before you save. If the file is still over the limit, the softer copy is there as a second try.',
+    ]}
+    faqs={faqs}
+  />
 </Tool>
 
 <script>

@@ -1,12 +1,29 @@
 ---
 import Tool from '../../layouts/Tool.astro';
+import Guide from '../../components/Guide.astro';
+
+const faqs = [
+  {
+    q: 'Can I change the order?',
+    a: 'Yes. Drag the files into the order the form asks for, then look at the first page of the joined file.',
+  },
+  {
+    q: 'What if a file asks for a password?',
+    a: 'Type the password for that file. A locked PDF cannot be joined until it opens.',
+  },
+  {
+    q: 'Are the files uploaded?',
+    a: 'No. The joined PDF is made on your phone.',
+  },
+];
 ---
 
 <Tool
   title="Join PDFs in the order you want — John Versus"
   headline="Join PDFs"
-  description="Paste or drop a few PDFs, drag them into order, and join them into one file. The first page of the result shows on the side. A locked PDF needs its password first."
+  description="Join several PDFs into one file for a college form. Drag them into order, then look at the first page. A locked file needs its password first. Nothing is uploaded."
   path="/tools/merge-pdf/"
+  faqs={faqs}
 >
   <div class="workspace">
     <form class="panel" id="merge-form">
@@ -30,6 +47,13 @@ import Tool from '../../layouts/Tool.astro';
       <button type="button" id="merge-save" hidden>Download PDF</button>
     </aside>
   </div>
+  <Guide
+    paragraphs={[
+      'Some forms want the marksheet, the photo page, and the signature as one PDF. Drop the files here and drag them into the order the form expects.',
+      'A locked file needs its password before it can join the others. The finished PDF stays on your phone.',
+    ]}
+    faqs={faqs}
+  />
 </Tool>
 
 <script>

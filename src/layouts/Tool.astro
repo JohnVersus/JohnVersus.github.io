@@ -1,17 +1,41 @@
 ---
 import Frame from './Frame.astro';
 
+interface Faq {
+  q: string;
+  a: string;
+}
+
 interface Props {
   title: string;
   headline: string;
   description: string;
   path: string;
+  faqs?: Faq[];
 }
 
-const { title, headline, description, path } = Astro.props;
+const { title, headline, description, path, faqs = [] } = Astro.props;
+const crumbs =
+  path === '/tools/'
+    ? [
+        { name: 'Home', path: '/' },
+        { name: 'Tools', path: '/tools/' },
+      ]
+    : [
+        { name: 'Home', path: '/' },
+        { name: 'Tools', path: '/tools/' },
+        { name: headline, path },
+      ];
 ---
 
-<Frame title={title} description={description} path={path}>
+<Frame
+  title={title}
+  description={description}
+  path={path}
+  crumbs={crumbs}
+  faqs={faqs}
+  appName={path === '/tools/' ? undefined : headline}
+>
   <h1>{headline}</h1>
   <p class="quiet">{description}</p>
   <slot />

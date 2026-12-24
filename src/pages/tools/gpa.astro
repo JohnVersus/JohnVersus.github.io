@@ -1,12 +1,29 @@
 ---
 import Tool from '../../layouts/Tool.astro';
+import Guide from '../../components/Guide.astro';
+
+const faqs = [
+  {
+    q: 'Is this my CGPA for the whole degree?',
+    a: 'It adds up the courses you type. For one semester, enter that semester. For a running CGPA, enter every course you want included.',
+  },
+  {
+    q: 'How is the Anna University percentage worked out?',
+    a: 'A rough percentage is the GPA times 10. Your own regulation may say something more precise, so check that if the form asks for a percentage.',
+  },
+  {
+    q: 'What if my letter is not in the list?',
+    a: 'Use the scale printed on your grade card. The letters here are the usual ones, and a college can change them.',
+  },
+];
 ---
 
 <Tool
   title="GPA calculator for VIT, SRM, Anna University, and Manipal — John Versus"
   headline="GPA calculator"
-  description="Add each course, its credits, and the letter you earned. The GPA on the side updates as you go. Colleges change their letters sometimes, so treat this as a guide."
+  description="Work out a GPA for VIT, SRM, Anna University, or Manipal. Add each course, its credits, and the letter. Colleges change their letters, so treat this as a guide."
   path="/tools/gpa/"
+  faqs={faqs}
 >
   <div class="workspace stage-first">
     <form class="panel" id="gpa-form">
@@ -28,6 +45,23 @@ import Tool from '../../layouts/Tool.astro';
       </div>
     </aside>
   </div>
+  <section class="guide">
+    <h2>The usual letters</h2>
+    <p>Pick your college above, then add each course. These are the scales the calculator uses. If your grade card shows a different letter, trust the card.</p>
+    <div class="scales">
+      <div><strong>VIT</strong><span>S is 10, A is 9, B is 8, C is 7, D is 6, E is 5, and F is 0.</span></div>
+      <div><strong>SRM</strong><span>O is 10, A+ is 9, A is 8, B+ is 7, B is 6, C is 5, and F is 0.</span></div>
+      <div><strong>Anna University</strong><span>From 2021: O is 10, A+ is 9, A is 8, B+ is 7, B is 6, C is 5, and U is 0. A rough percentage is the GPA times 10.</span></div>
+      <div><strong>Anna University, older letters</strong><span>S is 10, A is 9, B is 8, C is 7, D is 6, E is 5, and U is 0.</span></div>
+      <div><strong>Manipal</strong><span>A+ is 10, A is 9, B is 8, C is 7, D is 6, E is 5, and F is 0.</span></div>
+    </div>
+  </section>
+  <Guide
+    paragraphs={[
+      'Credits matter as much as the letter. A 4-credit course moves the GPA more than a 1-credit course. Leave a row out if you do not know the credits yet.',
+    ]}
+    faqs={faqs}
+  />
 </Tool>
 
 <script>

@@ -1,11 +1,22 @@
 ---
 import Frame from '../layouts/Frame.astro';
 import PhotoBench from '../components/PhotoBench.astro';
+import Guide from '../components/Guide.astro';
 import '../styles/home.css';
 import { studentTools } from '../data/tools';
 
 const description =
-  'Free tools for college forms and study. Shrink a photo or a PDF, calculate GPA, and check whether an essay is easy to read. Files stay on your phone.';
+  'Free tools for college forms and study. Shrink a photo to 50KB, make a PDF smaller, calculate GPA, and check whether an essay is easy to read. Files stay on your phone.';
+const faqs = [
+  {
+    q: 'What size does a college form usually want?',
+    a: 'Many forms ask for a photo under 50KB. Some say 20KB, 30KB, or 100KB. Type the number written on the form.',
+  },
+  {
+    q: 'Is the photo uploaded?',
+    a: 'No. The smaller copy is made in this browser, and the file stays on your phone.',
+  },
+];
 const structured = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
@@ -20,9 +31,11 @@ const structured = {
 ---
 
 <Frame
-  title="College tools for forms and study — John Versus"
+  title="Shrink a photo to 50KB for a college form — John Versus"
   description={description}
   path="/"
+  faqs={faqs}
+  appName="Shrink a photo"
 >
   <h1 class="lede">
     The form wants<br />this photo under
@@ -30,5 +43,27 @@ const structured = {
   </h1>
   <p class="support">Paste it, or drop it. The smaller copy shows up beside the original, and the file never leaves your phone.</p>
   <PhotoBench />
+  <Guide
+    heading="Good to know"
+    paragraphs={[
+      'Many college forms ask for the photo under 50KB. If yours names 20KB, 30KB, or 100KB, type that number instead. The smaller copy stays on your phone.',
+      'The same site also shrinks a PDF, joins files, and works out a GPA for VIT, SRM, Anna University, and Manipal.',
+    ]}
+    faqs={faqs}
+  />
+  <section class="guide">
+    <h2>The other tools</h2>
+    <ul class="also">
+      {
+        studentTools
+          .filter((tool) => tool.href !== '/tools/photo-size/')
+          .map((tool) => (
+            <li>
+              <a href={tool.href}>{tool.name}</a>
+            </li>
+          ))
+      }
+    </ul>
+  </section>
   <script type="application/ld+json" set:html={JSON.stringify(structured)} />
 </Frame>
